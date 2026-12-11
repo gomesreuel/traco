@@ -1,0 +1,12 @@
+{
+  "title": "Traço: aprender dança pelo desenho do movimento no espaço",
+  "upload_type": "software",
+  "description": "<p>Aplicativo web gratuito para aprender dança pelo desenho do movimento no espaço. Um boneco de linhas e pontos dança coreografias de 8 tempos e deixa no espaço o traço de mãos, pés, cabeça e quadril; o aluno pode esconder o boneco e treinar só o traço, focado no próprio movimento.</p><p>Inclui palco em 3D (plateia, de cima, de lado, girar), zonas e níveis, leitura de direção, caminho reto ou curvo, volume (estreito ↔ amplo), camadas de intensidade, forma interna e superfície do gesto, caminhos no chão e desenho de caminhos próprios. Base teórica: Rolf Gelewski, <i>Orientação básica no espaço</i> (1961/1962).</p><p>Acesse: https://gomesreuel.github.io/traco/</p>",
+  "creators": [
+    {"name": "Silva, Reuel Gomes da"}
+  ],
+  "keywords": ["dança", "ensino de dança", "espaço", "Rolf Gelewski", "movimento", "educação", "arte", "aplicativo web"],
+  "language": "por",
+  "license": "MIT",
+  "notes": "Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Desenvolvido com mediação do Claude (Anthropic)."
+}

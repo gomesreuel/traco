@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Se usar este aplicativo, cite-o assim."
+title: "Traço: aprender dança pelo desenho do movimento no espaço"
+type: software
+authors:
+  - family-names: "Silva"
+    given-names: "Reuel Gomes da"
+    email: "reuel.aulas@gmail.com"
+license: MIT
+url: "https://gomesreuel.github.io/traco/"
+repository-code: "https://github.com/gomesreuel/traco"
+version: "1.0.0"
+date-released: "2026-12-11"
+keywords:
+  - dança
+  - ensino de dança
+  - Rolf Gelewski
