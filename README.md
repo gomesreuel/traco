@@ -13,7 +13,7 @@ Acesse: https://gomesreuel.github.io/traco/
 - **Zonas e níveis:** zonas anterior, média e posterior; direita, centro e esquerda; níveis alto, médio e baixo.
 - **Leitura do movimento:** direção de cada parte, caminho reto ou curvo, nível do corpo e volume (estreito ↔ amplo).
 - **Camadas do desenho:** intensidade (a linha engrossa com a velocidade), forma interna e superfície do gesto.
-- **Caminhos no chão:** quadrado, zigue-zague e reta, espiral e um caminho desenhado pelo próprio usuário.
+- **Caminhos no chão:** quadrado, zigue-zague e reta, espiral e caminhos desenhados pelo próprio usuário. No desenho dá para traçar em vários traços, desfazer, usar ímã na grade, escolher curva suave ou retas, figura fechada ou ida e volta, para onde o dançarino olha e a posição dos braços. Os caminhos ficam salvos no navegador.
 - **Prática:** contagem de 1 a 8, metrônomo, controle de andamento e modo espelho.
 
 ## Base teórica

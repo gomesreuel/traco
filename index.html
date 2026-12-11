@@ -57,12 +57,27 @@ canvas.draw{cursor:crosshair}
 .parts-read p{margin:4px 0;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .parts-read i{width:12px;height:12px;border-radius:50%;flex:none;align-self:center}
 .parts-read em{font-style:normal;color:var(--muted)}
+.drawbar{display:none;gap:8px;padding:0 12px 12px;flex-wrap:wrap;align-items:center}
+.drawbar.show{display:flex}
+#mypanel{display:none;margin-top:12px;background:var(--stage);border-radius:18px;padding:16px}
+#mypanel.show{display:block}
+#mypanel h3{font-size:20px}
+#mypanel h4{font:600 13px Inter,sans-serif;color:var(--muted);margin:12px 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
+.saverow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.saverow input{flex:1 1 180px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px}
+.btn.del{color:#c0322b}
 </style>
 <main>
 <section>
   <div class="stagebox">
     <div class="hint" id="hint"></div>
     <canvas id="cv" aria-label="Palco com a coreografia; arraste para girar"></canvas>
+    <div class="drawbar" id="drawbar">
+      <button class="btn" id="dUndo">↶ Desfazer traço</button>
+      <button class="btn" id="dClear">Apagar tudo</button>
+      <button class="btn big" id="dDone">✓ Pronto</button>
+    </div>
     <div class="count" id="count"></div>
     <div class="transport">
       <button class="btn" id="prev" aria-label="Tempo anterior">◀ Tempo</button>
@@ -70,6 +85,24 @@ canvas.draw{cursor:crosshair}
       <button class="btn" id="next" aria-label="Próximo tempo">Tempo ▶</button>
       <input type="range" id="scrub" min="0" max="7.99" step="0.01" value="0" aria-label="Posição na coreografia">
     </div>
+  </div>
+  <div id="mypanel">
+    <h3 id="myTitle">Meu caminho</h3>
+    <p class="note" id="myNote"></p>
+    <div class="opts">
+      <div><h4>Forma do caminho</h4><div class="seg" id="oForma"></div></div>
+      <div><h4>Percurso</h4><div class="seg" id="oPerc"></div></div>
+      <div><h4>O dançarino olha para</h4><div class="seg" id="oOlhar"></div></div>
+      <div><h4>Braços</h4><div class="seg" id="oBracos"></div></div>
+    </div>
+    <label class="sw"><input type="checkbox" id="oSnap"><span>Ímã na grade<small>os pontos se encaixam numa grade, bom para retas e figuras geométricas</small></span></label>
+    <div class="saverow">
+      <input id="oNome" maxlength="40" placeholder="Nome do caminho" aria-label="Nome do caminho">
+      <button class="btn" id="oSalvar">Salvar caminho</button>
+      <button class="btn" id="oEditar">✎ Desenhar de novo</button>
+      <button class="btn del" id="oExcluir">Excluir</button>
+    </div>
+    <p class="note">Os caminhos salvos ficam neste navegador e aparecem em “Caminhos no chão”.</p>
   </div>
   <div class="read" aria-live="off">
     <div><small>Zona do palco (lados do dançarino)</small><b id="rz">—</b></div>
@@ -239,7 +272,10 @@ function poseAt(ch,t){
       const a=ch.path((t+.05)%8),b=ch.path((t+7.95)%8),dx=a[0]-b[0],dz=a[1]-b[1];
       if(Math.hypot(dx,dz)>.006){
         const ph=Math.sin(Math.PI*t),lr=Math.max(0,ph),ll=Math.max(0,-ph);
-        Object.assign(o,{hpR:4+26*lr,hfR:Math.atan2(dz,-dx)/rad,knR:-30*lr,hpL:4+26*ll,hfL:Math.atan2(dz,dx)/rad,knL:-30*ll,fR:o.fR+25*ph,fL:o.fL-25*ph});
+        if(ch.face==='anda')Object.assign(o,{turn:Math.atan2(dx,dz)/rad,hpR:4+26*lr,hfR:90,knR:-30*lr,hpL:4+26*ll,hfL:90,knL:-30*ll,fR:o.fR-25*ph,fL:o.fL+25*ph});
+        else Object.assign(o,{hpR:4+26*lr,hfR:Math.atan2(dz,-dx)/rad,knR:-30*lr,hpL:4+26*ll,hfL:Math.atan2(dz,dx)/rad,knL:-30*ll,fR:o.fR+25*ph,fL:o.fL-25*ph});
+      }else if(ch.face==='anda'){
+        const c2=ch.path((t+.4)%8),d2=ch.path((t+7.6)%8);o.turn=Math.atan2(c2[0]-d2[0],c2[1]-d2[1])/rad;
       }
     }
   }
@@ -374,8 +410,18 @@ function draw(){
   if(m==='boneco'||m==='ambos')figure(b);
   if(m==='traco'||m==='memo')for(const j of sel){const q=pj(b[j]);cx.globalAlpha=.25;dot(q,Sc*.085,J[j].c);cx.globalAlpha=1;dot(q,Sc*.048,J[j].c,C.stage,3)}
   if(memoHide)text([W/2,H*.1],'De memória: siga a contagem',C.mut,Math.max(14,Sc*.065));
-  if(S.draft&&S.draft.length>1){cx.setLineDash([6,6]);poly(S.draft.map(p=>pj([p[0],0,p[1]])),'#e8453c',4,1);cx.setLineDash([])}
-  $('hint').textContent=S.drawing?'Desenhe o caminho no chão com o dedo ou o mouse; ele se fecha sozinho até o ponto de partida.':
+  if(S.drawing){
+    if(S.snap){cx.fillStyle=C.mut;cx.globalAlpha=.5;for(let x=-1.4;x<=1.41;x+=.2)for(let z=-1;z<=1.01;z+=.2){const q=pj([x,0,z]);cx.fillRect(q[0]-1.5,q[1]-1.5,3,3)}cx.globalAlpha=1}
+    const fl=S.my.strokes.flat().map(p=>pj([p[0],0,p[1]]));
+    if(fl.length){
+      if(fl.length>1&&S.my.perc==='volta'){cx.setLineDash([4,8]);poly([fl[fl.length-1],fl[0]],'#e8453c',3,.5);cx.setLineDash([])}
+      poly(fl,'#e8453c',5,1);
+      for(const st of S.my.strokes){const q=pj([st[0][0],0,st[0][1]]);dot(q,4,'#e8453c')}
+      dot(fl[0],10,'#0f9d58',C.stage,3);text([fl[0][0],fl[0][1]-20],'início',C.ink,13);
+      dot(fl[fl.length-1],7,C.stage,'#e8453c',3);
+    }
+  }
+  $('hint').textContent=S.drawing?(S.my.strokes.length?'Novo traço continua do último ponto':'Desenhe no chão. A plateia fica embaixo.'):
     m==='traco'?'Siga o ponto com o seu corpo':m==='memo'?(memoHide?'':'Observe esta volta; depois o traço some'):m==='ambos'?'Os números são os tempos da contagem':'Rastro: o gesto que acabou de acontecer';
   const cur=Math.floor(S.t);countEl.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',i===cur));
   scrub.value=S.t.toFixed(2);
@@ -417,7 +463,7 @@ function seg(el,items,isOn,on){
   el.innerHTML=items.map(i=>`<button data-id="${i.id}" aria-pressed="${isOn(i)}">${i.html||i.n}${i.d?`<small>${i.d}</small>`:''}</button>`).join('');
   el.onclick=e=>{const btn=e.target.closest('button[data-id]');if(btn)on(btn.dataset.id)};
 }
-function pickCh(id){S.ch=CH.find(c=>c.id===id);S.parts=new Set(S.ch.parts);S.bpm=S.ch.bpm;S.t=0;S.cycle=0;buildPaths();ui()}
+function pickCh(id){S.ch=CH.find(c=>c.id===id);if(S.ch.my){S.my=JSON.parse(JSON.stringify(S.ch.my));S.editId=id;S.drawing=false}S.parts=new Set(S.ch.parts);S.bpm=S.ch.bpm;S.t=0;S.cycle=0;buildPaths();ui()}
 function setView(id){S.view=id;const v=VIEWS.find(x=>x.id===id);S.auto=id==='girar';if(v.y!==null)S.cam.ty=v.y;S.cam.tp=v.p;ui()}
 function ui(){
   seg($('chA'),CH.filter(c=>c.g==='A'),i=>i===S.ch,pickCh);
@@ -427,36 +473,128 @@ function ui(){
   seg($('views'),VIEWS,i=>i.id===S.view,setView);
   seg($('parts'),Object.keys(J).map(id=>({id,n:J[id].n,html:`<i style="background:${J[id].c}"></i>${J[id].n}`})),i=>S.parts.has(i.id),id=>{S.parts.has(id)?S.parts.delete(id):S.parts.add(id);ui()});
   bpmI.value=S.bpm;$('bpmv').textContent=S.bpm;
-  $('drawBtn').classList.toggle('on',S.drawing);$('drawBtn').textContent=S.drawing?'✕ Cancelar desenho':'✎ Desenhar meu caminho';
+  $('drawBtn').classList.toggle('on',S.drawing);$('drawBtn').textContent=S.drawing?'✓ Terminar desenho':'✎ Desenhar meu caminho';
   cv.classList.toggle('draw',S.drawing);
+  myUi();
 }
 bpmI.oninput=()=>{S.bpm=+bpmI.value;$('bpmv').textContent=S.bpm};
 $('mirror').onchange=e=>{S.mirror=e.target.checked};
 $('metro').onchange=e=>{S.metro=e.target.checked;if(S.metro)audio()};
 for(const k of['inten','int','sup','guia'])$('L_'+k).onchange=e=>{S.L[k]=e.target.checked};
-$('drawBtn').onclick=()=>{S.drawing=!S.drawing;S.draft=null;if(S.drawing){setPlay(false);setView('cima');S.cam.y=0;S.cam.p=90}ui()};
 
-let drag=null;
+// ---- Meu caminho: desenho, opções, salvar ----
+const ARMS={soltos:{shR:22,shL:22},abertos:{shR:85,shL:85,fR:10,fL:10},cima:{shR:165,shL:165}};
+const OPT={
+ forma:[{id:'curva',n:'Curva suave',d:'o traço vira curva viva'},{id:'retas',n:'Retas',d:'cantos marcados, pausa em cada ângulo'}],
+ perc:[{id:'volta',n:'Volta ao início',d:'figura fechada'},{id:'ida',n:'Ida e volta',d:'vai e retorna pelo mesmo caminho'}],
+ olhar:[{id:'plateia',n:'A plateia',d:'sempre de frente'},{id:'anda',n:'Para onde anda',d:'o corpo vira no caminho'}],
+ bracos:[{id:'soltos',n:'Soltos'},{id:'abertos',n:'Abertos'},{id:'cima',n:'Para cima'}]
+};
+const newMy=()=>({strokes:[],forma:'curva',perc:'volta',olhar:'plateia',bracos:'soltos',nome:''});
+let SAVED=[];
+try{SAVED=JSON.parse(localStorage.getItem('traco-caminhos')||'[]')}catch(e){SAVED=[]}
+const persist=()=>{try{localStorage.setItem('traco-caminhos',JSON.stringify(SAVED))}catch(e){}};
+function rdp(p,eps){
+  if(p.length<3)return p;
+  const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1e-9;
+  let mi=0,md=0;
+  for(let i=1;i<p.length-1;i++){const d=Math.abs(dz*p[i][0]-dx*p[i][1]+b[0]*a[1]-b[1]*a[0])/L;if(d>md){md=d;mi=i}}
+  if(md<eps)return[a,b];
+  return rdp(p.slice(0,mi+1),eps).slice(0,-1).concat(rdp(p.slice(mi),eps));
+}
+function chaikin(p,n){
+  for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+    q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}p=q}
+  return p;
+}
+function segPath(pts){
+  const n=pts.length,cum=[0];
+  for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const tot=cum[n]||1;
+  return t=>{const L=tot*((t%8)/8);let i=0;while(i<n-1&&cum[i+1]<L)i++;const a=pts[i],b=pts[(i+1)%n],f=sm((L-cum[i])/((cum[i+1]-cum[i])||1));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+}
+function makePath(m){
+  let p=m.strokes.flat().map(q=>q.slice());
+  const d=[p[0]];for(const q of p.slice(1)){const l=d[d.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.01)d.push(q)}p=d;
+  if(p.length<2)return null;
+  if(m.forma==='retas')p=rdp(p,.09);
+  if(m.perc==='ida')p=p.concat(p.slice(1,-1).reverse());
+  return m.forma==='retas'?segPath(p):arcPath(chaikin(p,3));
+}
+function myCh(m,id){
+  const path=makePath(m);if(!path)return null;
+  return{g:'B',id,n:m.nome||'Meu caminho',d:id==='meu'?'desenhado agora':'salvo por você',bpm:S.bpm,parts:['quad'],walk:true,face:m.olhar,base:ARMS[m.bracos],path,my:JSON.parse(JSON.stringify(m))};
+}
+SAVED.forEach(m=>{const c=myCh(m,m.id);if(c){c.bpm=80;CH.push(c)}});
+S.my=newMy();S.editId='meu';
+function rebuildMy(){
+  const c=myCh(S.my,S.editId);if(!c)return;
+  const i=CH.findIndex(x=>x.id===S.editId),keep=S.ch&&S.ch.id===S.editId;
+  if(i>=0){c.bpm=CH[i].bpm;CH[i]=c}else CH.push(c);
+  S.ch=c;if(!keep)S.parts=new Set(c.parts);
+  buildPaths();ui();
+}
+function startDraw(){
+  setPlay(false);S.drawing=true;
+  if(!S.ch.my){S.my=newMy();S.editId='meu'}
+  S.backup=S.my.strokes;S.my.strokes=[];setView('cima');S.cam.y=S.cam.ty=0;S.cam.p=S.cam.tp=90;ui();
+}
+function endDraw(){
+  S.drawing=false;
+  if(!S.my.strokes.flat().length&&S.backup&&S.backup.length){S.my.strokes=S.backup;rebuildMy();return}
+  if(!S.my.strokes.flat().length){const i=CH.findIndex(x=>x.id==='meu');if(S.editId==='meu'&&i>=0)CH.splice(i,1);if(!CH.includes(S.ch))pickCh(CH[0].id);else ui();return}
+  S.t=0;S.cycle=0;ui();setPlay(true);
+}
+$('drawBtn').onclick=()=>S.drawing?endDraw():startDraw();
+$('dDone').onclick=endDraw;
+$('dUndo').onclick=()=>{S.my.strokes.pop();rebuildMy();ui()};
+$('dClear').onclick=()=>{S.my.strokes=[];ui()};
+$('oEditar').onclick=startDraw;
+$('oSnap').onchange=e=>{S.snap=e.target.checked};
+$('oSalvar').onclick=()=>{
+  const nome=$('oNome').value.trim()||`Caminho ${SAVED.length+1}`;S.my.nome=nome;
+  if(S.editId==='meu'){
+    const id='s'+Date.now(),i=CH.findIndex(x=>x.id==='meu');if(i>=0)CH.splice(i,1);
+    S.editId=id;SAVED.push({...JSON.parse(JSON.stringify(S.my)),id});
+  }else{const k=SAVED.findIndex(x=>x.id===S.editId);if(k>=0)SAVED[k]={...JSON.parse(JSON.stringify(S.my)),id:S.editId}}
+  persist();S.drawing=false;rebuildMy();
+  $('myNote').textContent=`“${nome}” foi salvo neste navegador.`;
+};
+$('oExcluir').onclick=()=>{
+  const id=S.editId;SAVED=SAVED.filter(x=>x.id!==id);persist();
+  const i=CH.findIndex(x=>x.id===id);if(i>=0)CH.splice(i,1);
+  S.drawing=false;S.my=newMy();S.editId='meu';pickCh(CH[0].id);
+};
+function myUi(){
+  const show=S.drawing||!!S.ch.my;$('mypanel').classList.toggle('show',show);
+  $('drawbar').classList.toggle('show',S.drawing);
+  if(!show)return;
+  const saved=S.editId!=='meu';
+  $('myTitle').textContent=S.my.nome||'Meu caminho';
+  if(S.drawing)$('myNote').textContent=S.my.strokes.length?'Continue desenhando: cada novo traço parte do último ponto. Toque em “Pronto” quando terminar.':'Arraste no chão para fazer curvas. Toque ponto a ponto para fazer retas.';
+  for(const k of['forma','perc','olhar','bracos'])seg($('o'+k[0].toUpperCase()+k.slice(1)),OPT[k],i=>S.my[k]===i.id,id=>{S.my[k]=id;rebuildMy()});
+  if(document.activeElement!==$('oNome'))$('oNome').value=S.my.nome||'';
+  $('oSalvar').textContent=saved?'Salvar alterações':'Salvar caminho';
+  $('oExcluir').style.display=saved?'':'none';
+  $('oEditar').style.display=S.drawing?'none':'';
+}
+
+let drag=null,stroking=false;
 function floorPt(e){const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
-  return[Math.max(-1.4,Math.min(1.4,(sx-OX)/Sc*(S.mirror?-1:1))),Math.max(-1.1,Math.min(1.1,(sy-OY)/Sc))]}
+  let x=Math.max(-1.4,Math.min(1.4,(sx-OX)/Sc*(S.mirror?-1:1))),z=Math.max(-1.1,Math.min(1.1,(sy-OY)/Sc));
+  if(S.snap){x=Math.round(x/.2)*.2;z=Math.round(z/.2)*.2}
+  return[x,z]}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
-  if(S.drawing){S.cam.y=0;S.cam.p=90;S.draft=[floorPt(e)]}else drag={x:e.clientX,y:e.clientY}});
+  if(S.drawing){S.cam.y=S.cam.ty=0;S.cam.p=S.cam.tp=90;setPlay(false);S.my.strokes.push([floorPt(e)]);stroking=true}
+  else drag={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointermove',e=>{
-  if(S.drawing&&S.draft){const p=floorPt(e),l=S.draft[S.draft.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.04)S.draft.push(p)}
+  if(S.drawing&&stroking){const st=S.my.strokes[S.my.strokes.length-1],p=floorPt(e),l=st[st.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>(S.snap?.01:.04))st.push(p)}
   else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
     S.cam.ty=S.cam.y=S.cam.y-dx*.4;S.cam.tp=S.cam.p=Math.max(0,Math.min(90,S.cam.p+dy*.3));
     if(S.view!=='livre'||S.auto){S.view='livre';S.auto=false;ui()}}
 });
-cv.addEventListener('pointerup',()=>{
-  drag=null;
-  if(S.drawing&&S.draft){
-    if(S.draft.length>=5){
-      const c={g:'B',id:'meu',n:'Meu caminho',d:'desenhado por você',bpm:80,parts:['quad'],walk:true,base:{shR:22,shL:22},path:arcPath(S.draft)};
-      const i=CH.findIndex(x=>x.id==='meu');i>=0?CH[i]=c:CH.push(c);
-      S.drawing=false;S.draft=null;pickCh('meu');
-    }else S.draft=null;
-  }
-});
+const up=()=>{drag=null;if(stroking){stroking=false;S.t=0;rebuildMy();ui()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 let ac=null;
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
