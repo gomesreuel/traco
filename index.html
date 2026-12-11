@@ -219,8 +219,12 @@ aside{display:grid;gap:18px}
 .eixo .q{margin:0;font-style:italic}
 .eixo p{margin:0;color:var(--muted);font-size:15px}
 .eixo button{align-self:flex-start;margin-top:auto}
-.bib{columns:2 320px;column-gap:32px;padding-left:20px;margin:0}
-.bib li{break-inside:avoid;margin:0 0 10px;color:var(--muted);font-size:15px}
+.bib{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}
+.bib .bg h3{font-size:19px;margin:6px 0 10px}
+.bib ul{padding-left:20px;margin:0}
+.bib ul li{margin:0 0 10px;color:var(--muted);font-size:15px}
+.care{background:var(--stage);border-radius:16px;padding:16px 18px;margin-top:20px;max-width:900px}
+.care h3{font-size:19px;margin-bottom:8px}.care ul{margin:0;padding-left:20px;color:var(--muted)}.care li{margin:4px 0}
 .bib a{color:var(--acc);font-weight:600}
 :root[data-theme=dark] .bib a{color:#8fa8ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bib a{color:#8fa8ff}}
@@ -238,8 +242,16 @@ aside{display:grid;gap:18px}
 </section>
 <section class="how" style="padding-bottom:48px">
   <h2>Biblioteca em domínio público</h2>
-  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Obras livres no Brasil (autores falecidos até 1955) que sustentam os eixos do Traço. Os links levam às edições digitalizadas originais.</p>
+  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Obras livres no Brasil (autores falecidos até 1955) que sustentam os eixos do Traço, incluindo registros de danças dos povos originários e de matriz africana. Os links levam às edições digitalizadas originais.</p>
   <ul class="bib" id="bib"></ul>
+  <div class="care">
+    <h3>Cuidados com as danças dos povos originários e de matriz africana</h3>
+    <ul>
+      <li>As descrições de viajantes, missionários e etnógrafos mostram um olhar de fora, com o vocabulário e os preconceitos da época. Leia-as junto com autores indígenas e negros de hoje.</li>
+      <li>Danças sagradas, como as do candomblé ou o toré, não viram coreografia no app sem diálogo com as comunidades. O Traço trabalha princípios comuns a muitas danças, como a roda, a pisada e o cortejo.</li>
+      <li>As Leis 10.639/2003 e 11.645/2008 tornam obrigatório o ensino de história e cultura afro-brasileira e indígena na escola.</li>
+    </ul>
+  </div>
   <p class="src"><b>Créditos e direitos.</b> Traço, idealizado por Reuel Gomes da Silva. Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Coreografias de exemplo criadas para o app. Obras de terceiros aparecem apenas como citação, com indicação da fonte; as de domínio público, por link para as edições originais. DOI: <a href="https://doi.org/10.5281/zenodo.25107700" target="_blank" rel="noopener">10.5281/zenodo.25107700</a>.</p>
 </section>
 
@@ -260,6 +272,7 @@ const GEL=[
 ];
 $('gel').innerHTML=GEL.map(g=>`<div><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('');
 const BIB=[
+ ['Espaço, linha e notação',[
  ['https://www.loc.gov/item/55003658','Orchésographie','Thoinot Arbeau, 1589','dança contada no compasso, ao som do tambor'],
  ['https://archive.org/details/choregraphieoula00feui','Chorégraphie','Raoul-Auger Feuillet, 1700','a dança escrita como caminho desenhado no chão'],
  ['https://www.loc.gov/item/10019566/','Le maître à danser','Pierre Rameau, 1725','postura, passos, braços e a figura em Z do minueto'],
@@ -270,17 +283,29 @@ const BIB=[
  ['https://digi.ub.uni-heidelberg.de/diglit/klee1925','Pädagogisches Skizzenbuch','Paul Klee, 1925','a linha como um ponto que sai para passear'],
  ['https://www.getty.edu/research/exhibitions_events/exhibitions/bauhaus/new_artist/body_spirit/theater/','Mensch und Kunstfigur','Oskar Schlemmer, 1925','o dançarino no espaço geométrico do palco'],
  ['https://www.bauhaus-bookshelf.org/bauhaus-book-9-vassily-kandinsky-point-and-line-to-plane_pdf.html','Punkt und Linie zu Fläche','Wassily Kandinsky, 1926','ponto e linha, com o diagrama de um salto de Palucca'],
- ['https://germanhistorydocs.org/en/weimar-germany-1918-1933/ghdi:image-4335','Tanzkurven: Zu den Tänzen der Palucca','Wassily Kandinsky, 1926','fotos de dança transformadas em curvas'],
- ['https://www.redalyc.org/pdf/107/10705404.pdf','Danças dramáticas do Brasil','Mário de Andrade, escrito em 1934–1944','as danças coletivas brasileiras (estudo sobre a obra)']
+ ['https://germanhistorydocs.org/en/weimar-germany-1918-1933/ghdi:image-4335','Tanzkurven: Zu den Tänzen der Palucca','Wassily Kandinsky, 1926','fotos de dança transformadas em curvas']]],
+ ['Povos originários',[
+ ['https://en.wikipedia.org/wiki/History_of_a_Voyage_to_the_Land_of_Brazil','Histoire d’un voyage faict en la terre du Brésil','Jean de Léry, 1578','os Tupinambá e as primeiras transcrições de cantos indígenas das Américas'],
+ ['https://digital.bbm.usp.br/bitstream/bbm/4788/1/021190_COMPLETO.pdf','Tratados da terra e gente do Brasil','Fernão Cardim, c. 1584','festas e cerimônias dos Tupinambá'],
+ ['https://digital.bbm.usp.br/bitstream/bbm/4842/1/010111-3_COMPLETO.pdf','Vom Roroima zum Orinoco','Theodor Koch-Grünberg, 1917–1928','festas de dança e o parixara dos Taulipang, em Roraima'],
+ ['https://digital.bbm.usp.br/bitstream/bbm/6970/1/45000008865_Output.o.pdf','Rondônia','Edgard Roquette-Pinto, 1917','música e dança dos Pareci e Nambikwara, com gravações em fonógrafo'],
+ ['https://www.etnolinguistica.org','Obras etnográficas','Curt Nimuendajú, 1914–1946','danças de vários povos, como as dos espíritos dos Xipaya']]],
+ ['Matriz africana e afro-brasileira',[
+ ['https://fr.wikisource.org/wiki/Voyage_pittoresque_dans_le_Br%C3%A9sil/Fascicule_XX','Voyage pittoresque dans le Brésil','Johann Moritz Rugendas, 1835','o batuque e o lundu, com dançarino no centro da roda'],
+ ['https://digital.bbm.usp.br/bitstream/bbm/3802/1/006245-2_COMPLETO.pdf','Voyage pittoresque et historique au Brésil','Jean-Baptiste Debret, 1834–1839','festas e danças de africanos e indígenas no Rio de Janeiro'],
+ ['https://digital.bbm.usp.br/handle/bbm/7146?locale=en','Festas populares do Brazil','Mello Moraes Filho, 1888','cucumbis e congos, cortejos dançados nas ruas'],
+ ['https://www2.senado.leg.br/jspui/bitstream/id/774115/1/000085367_Costumes_africanos_Brasil_Querino_1938.pdf','Costumes africanos no Brasil','Manuel Querino, 1916/1938','religião, festas e tradições africanas na Bahia, por um historiador negro'],
+ ['https://bdor.sibi.ufrj.br/bitstream/doc/335/1/249%20PDF%20-%20OCR%20-%20RED.pdf','O folclore negro do Brasil','Arthur Ramos, 1935','mitos, ritos e danças dramáticas afro-brasileiras'],
+ ['https://www.redalyc.org/pdf/107/10705404.pdf','Danças dramáticas do Brasil','Mário de Andrade, escrito em 1934–1944','congos, reisados e bumba-meu-boi (estudo sobre a obra)']]]
 ];
-$('bib').innerHTML=BIB.map(b=>`<li><a href="${b[0]}" target="_blank" rel="noopener">${b[1]}</a> — ${b[2]}: ${b[3]}.</li>`).join('');
+$('bib').innerHTML=BIB.map(g=>`<li class="bg"><h3>${g[0]}</h3><ul>${g[1].map(b=>`<li><a href="${b[0]}" target="_blank" rel="noopener">${b[1]}</a> — ${b[2]}: ${b[3]}.</li>`).join('')}</ul></li>`).join('');
 const EIXOS=[
  {t:'Ponto e linha',q:'Que desenho o meu gesto deixa no ar?',f:'Klee, Kandinsky, Marey',a:'O boneco some e fica só o traço, com a linha mais grossa onde o gesto acelera e a superfície que o braço varre.',go:{ch:'onda',mode:'traco',view:'frente',L:{inten:true,sup:true,int:false}}},
  {t:'Espaço',q:'Onde estou, para onde vou, em que altura?',f:'Gelewski, Delsarte, Schlemmer',a:'Palco com zonas e níveis, girando devagar, enquanto a leitura nomeia cada direção.',go:{ch:'dir',mode:'ambos',view:'girar',L:{guia:true,sup:false,int:false}}},
  {t:'Caminho no chão',q:'Que figura o meu deslocamento desenha?',f:'Feuillet, Rameau, Gelewski',a:'O minueto em Z visto de cima, como nas danças escritas do século XVIII.',go:{ch:'minueto',mode:'ambos',view:'cima',L:{guia:true}}},
  {t:'Tempo e ritmo',q:'Em que tempo cada parte do desenho acontece?',f:'Arbeau, Feuillet, Dalcroze',a:'Passo e palma com metrônomo: o ponto chega a cada número junto com o bipe.',go:{ch:'palma',mode:'traco',view:'frente',metro:true,L:{sup:false}}},
  {t:'Corpo e forma',q:'Que forma o meu corpo cria e quanto espaço ocupa?',f:'Schlemmer, Delsarte, Gelewski',a:'O círculo de braço com a forma interna preenchida e o medidor de volume.',go:{ch:'circ',mode:'ambos',view:'frente',L:{int:true,sup:false}}},
- {t:'Expressão e cultura',q:'O que o meu movimento comunica e de onde ele vem?',f:'Noverre, Mário de Andrade',a:'Você desenha o próprio caminho no chão e escolhe forma, percurso, olhar e braços.',go:{draw:true}}
+ {t:'Expressão e cultura',q:'O que o meu movimento comunica e de onde ele vem?',f:'Noverre, Mário de Andrade, Manuel Querino, Arthur Ramos, Koch-Grünberg',a:'A roda, princípio comum a muitas danças indígenas e afro-brasileiras; depois, você desenha o próprio caminho no chão.',go:{ch:'roda',mode:'ambos',view:'girar',L:{guia:true,int:false,sup:false}}}
 ];
 $('eixos').innerHTML=EIXOS.map((e,i)=>`<div class="eixo"><b class="n">Eixo ${i+1}</b><h3>${e.t}</h3><p class="q">${e.q}</p><p>${e.a}</p><p style="font-size:13px">Fundamento: ${e.f}</p><button class="btn" data-eixo="${i}">Praticar</button></div>`).join('');
 $('eixos').addEventListener('click',ev=>{
@@ -348,6 +373,8 @@ const CH=[
   path:polyBeats([[-.8,.6],[.8,.6],[.8,-.6],[-.8,-.6]])},
  {g:'B',id:'zig',n:'Zigue-zague e reta',d:'formação angular aberta',bpm:84,parts:['quad'],walk:true,base:{shR:22,shL:22},
   path:polyBeats([[-1,.6],[-.5,-.35],[0,.6],[.5,-.35],[1,.6],[1,-.8],[0,-.8],[-1,-.8]])},
+ {g:'B',id:'roda',n:'Roda',d:'base de danças indígenas e afro-brasileiras',bpm:88,parts:['quad','peD','peE'],walk:true,face:'anda',base:{shR:30,shL:30,fR:20,fL:20},
+  path:t=>{const th=-t/8*2*Math.PI+Math.PI/2;return[Math.cos(th)*.85,Math.sin(th)*.7]}},
  {g:'B',id:'minueto',n:'Minueto em Z',d:'figura de Rameau, 1725',bpm:72,parts:['quad','peD'],walk:true,base:{shR:40,shL:40,fR:35,fL:35},
   path:polyBeats([[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5]])},
  {g:'B',id:'esp',n:'Espiral',d:'a curva se enrola e desenrola',bpm:72,parts:['quad'],walk:true,base:{shR:70,shL:70,fR:10,fL:10},

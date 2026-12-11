@@ -33,9 +33,9 @@ O Traço funciona como app (PWA): abre em tela cheia, tem ícone próprio e func
 3. **Caminho no chão** — que figura o deslocamento desenha? (Feuillet, Rameau, Gelewski)
 4. **Tempo e ritmo** — em que tempo cada parte do desenho acontece? (Arbeau, Feuillet, Dalcroze)
 5. **Corpo e forma** — que forma o corpo cria e quanto espaço ocupa? (Schlemmer, Delsarte, Gelewski)
-6. **Expressão e cultura** — o que o movimento comunica e de onde vem? (Noverre, Mário de Andrade)
+6. **Expressão e cultura** — o que o movimento comunica e de onde vem? (Noverre, Mário de Andrade, Manuel Querino, Arthur Ramos, Koch-Grünberg)
 
-O app traz uma biblioteca com links para essas obras em domínio público.
+O app traz uma biblioteca com links para obras em domínio público, organizada em três grupos: espaço, linha e notação; povos originários (Léry, Cardim, Koch-Grünberg, Roquette-Pinto, Nimuendajú); e matriz africana e afro-brasileira (Rugendas, Debret, Mello Moraes Filho, Manuel Querino, Arthur Ramos, Mário de Andrade). Danças sagradas não são transformadas em coreografia sem diálogo com as comunidades; o app trabalha princípios comuns, como a roda.
 
 ## Base teórica
 
