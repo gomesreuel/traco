@@ -47,7 +47,7 @@ header p{margin:0;max-width:40ch}
 <header><div class="in">
   <h1 aria-label="Traço"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M14 80 C 12 32, 60 12, 80 40 C 97 64, 70 90, 54 71 C 40 54, 66 28, 108 24" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="14" cy="80" r="10" fill="#14161b"/><circle cx="108" cy="24" r="5" fill="#e8453c" stroke="#fff" stroke-width="3.5"/></svg>traço</h1>
   <div class="tag">
-    <p>Cada movimento deixa um desenho no espaço. Esconda o boneco e dance o traço.</p>
+    <p>Esconda o boneco. Dance o traço que o seu movimento desenha.</p>
     <a id="inst" href="https://gomesreuel.github.io/traco/" hidden>⤓ Instalar o app</a>
   </div>
 </div></header>
@@ -180,7 +180,7 @@ aside{display:grid;gap:18px}
   <div class="grp"><h3>Camadas do desenho</h3>
     <label class="sw"><input type="checkbox" id="L_inten" checked><span>Intensidade<small>a linha engrossa onde o movimento é mais rápido</small></span></label>
     <label class="sw"><input type="checkbox" id="L_int"><span>Forma interna<small>preenche o espaço que o traço cerca</small></span></label>
-    <label class="sw"><input type="checkbox" id="L_sup"><span>Superfície do gesto<small>a pincelada larga que o braço ou a perna varre</small></span></label>
+    <label class="sw"><input type="checkbox" id="L_sup"><span>Superfície do gesto<small>a área que o braço ou a perna varre ao se mover</small></span></label>
     <label class="sw"><input type="checkbox" id="L_guia" checked><span>Zonas e níveis<small>divisões do palco e alturas alto, médio e baixo</small></span></label>
   </div>
   <div class="grp"><h3>Andamento</h3>
@@ -231,7 +231,8 @@ aside{display:grid;gap:18px}
   <div class="eixos" id="eixos"></div>
 </section>
 <section class="how">
-  <h2>O espaço da dança, segundo Rolf Gelewski</h2>
+  <h2>O espaço da dança, a partir de Rolf Gelewski</h2>
+  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Conceitos do texto de Gelewski resumidos com nossas palavras. Nenhum trecho do original é reproduzido aqui.</p>
   <div class="steps" id="gel"></div>
   <p class="src">Base: Rolf Gelewski, <i>Orientação básica no espaço</i>. Trabalho apresentado no 1º Encontro de Escolas de Dança do Brasil, Curitiba, 1962 (texto datado de Salvador, abril de 1961).</p>
 </section>
@@ -239,6 +240,7 @@ aside{display:grid;gap:18px}
   <h2>Biblioteca em domínio público</h2>
   <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Obras livres no Brasil (autores falecidos até 1955) que sustentam os eixos do Traço. Os links levam às edições digitalizadas originais.</p>
   <ul class="bib" id="bib"></ul>
+  <p class="src"><b>Créditos e direitos.</b> Traço, idealizado por Reuel Gomes da Silva. Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Coreografias de exemplo criadas para o app. Obras de terceiros aparecem apenas como citação, com indicação da fonte; as de domínio público, por link para as edições originais. DOI: <a href="https://doi.org/10.5281/zenodo.25107700" target="_blank" rel="noopener">10.5281/zenodo.25107700</a>.</p>
 </section>
 
 <span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
@@ -247,14 +249,14 @@ aside{display:grid;gap:18px}
 {
 const rad=Math.PI/180,sm=f=>f*f*(3-2*f),$=id=>document.getElementById(id);
 const GEL=[
- ['Três dimensões','O palco tem zonas anterior, média e posterior, lados direito e esquerdo, e três regiões de altura: alto, médio e baixo. Ligue “Zonas e níveis” e acompanhe a leitura.'],
- ['Direções do espaço','Frente, trás, lados, diagonais, cima e baixo. A leitura nomeia a direção de cada parte a cada instante; a coreografia “Direções” percorre todas.'],
- ['Reta e curva','A reta é o caminho mais ativo e concentrado; a curva é viva e se transforma. Compare o quadrado e o zigue-zague com a espiral.'],
- ['Ver de muitos lados','Como uma estátua, a forma só se revela por vários ângulos. Veja de cima, de lado ou gire o palco.'],
- ['Volumes: amplidão e estreiteza','Toda forma se dilata e se contrai. O medidor mostra o quanto o corpo ocupa o espaço ao seu redor.'],
- ['Forma interna','O traço cerca um espaço, como as margens cercam um lago. A camada “Forma interna” torna esse espaço visível.'],
- ['Desenho invisível','O braço que se move de lado varre uma superfície, como um pincel muito largo. Veja na camada “Superfície do gesto”.'],
- ['Intensidade','Quanto mais intenso e rápido o movimento, mais forte o desenho. A linha engrossa onde o gesto acelera.']
+ ['Três dimensões','Largura, profundidade e altura organizam o palco: frente, meio e fundo; lados direito e esquerdo; e três alturas de trabalho, alto, médio e baixo. Ligue “Zonas e níveis” e acompanhe a leitura.'],
+ ['Direções do espaço','Para a frente, para trás, para os lados, nas diagonais, para cima e para baixo. A leitura diz, a cada instante, para onde vai cada parte do corpo; a coreografia “Direções” passa por todas.'],
+ ['Reta e curva','Um deslocamento firme numa só direção vira reta; quando a intenção oscila, o caminho se curva. Compare o quadrado e o zigue-zague com a espiral.'],
+ ['Ver de muitos lados','A mesma forma muda conforme o ponto de vista. Olhe o movimento de cima, de lado ou dê a volta no palco.'],
+ ['Amplo e estreito','O corpo pode se abrir e ocupar muito espaço ou se fechar perto do centro. O medidor mostra se o movimento está estreito ou amplo.'],
+ ['Forma interna','Quando o traço se fecha, ele delimita uma área. A camada “Forma interna” pinta essa área para que ela fique visível.'],
+ ['Desenho invisível','Um braço ou uma perna que se desloca não deixa só uma linha: ele varre uma área. A camada “Superfície do gesto” mostra essa área.'],
+ ['Intensidade','Gestos rápidos e enérgicos deixam um desenho mais marcado. A linha engrossa onde o movimento acelera.']
 ];
 $('gel').innerHTML=GEL.map(g=>`<div><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('');
 const BIB=[

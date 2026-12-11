@@ -39,7 +39,9 @@ O app traz uma biblioteca com links para essas obras em domínio público.
 
 ## Base teórica
 
-Os conceitos de espaço do app seguem o texto *Orientação básica no espaço*, de Rolf Gelewski, professor da Escola de Dança da Universidade da Bahia. O texto foi apresentado ao 1º Encontro de Escolas de Dança do Brasil (Conselho Nacional de Cultura, Curitiba, 1962) e é datado de Salvador, abril de 1961.
+Os conceitos de espaço do app partem do texto *Orientação básica no espaço*, de Rolf Gelewski, professor da Escola de Dança da Universidade da Bahia. O texto foi apresentado ao 1º Encontro de Escolas de Dança do Brasil (Conselho Nacional de Cultura, Curitiba, 1962) e é datado de Salvador, abril de 1961.
+
+Os conceitos são resumidos com palavras próprias; nenhum trecho do texto de Gelewski é reproduzido no app.
 
 ## Autoria
 
