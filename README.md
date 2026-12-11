@@ -1,0 +1,33 @@
+# Traço
+
+**Aprender dança pelo desenho do movimento no espaço.**
+
+Traço é um aplicativo web gratuito em que um boneco de linhas e pontos dança coreografias de 8 tempos e deixa no espaço o desenho do movimento de mãos, pés, cabeça e quadril. O aluno pode esconder o boneco e treinar só o traço, focado no próprio movimento.
+
+Acesse: https://gomesreuel.github.io/traco/
+
+## O que o app faz
+
+- **Quatro modos de ver:** Boneco (com rastro curto), Boneco + traço, Só o traço e Memória (o traço aparece numa volta e depois some).
+- **Palco em 3D:** vista da plateia, de cima (o caminho no chão), de lado, ou girando ao redor do dançarino.
+- **Zonas e níveis:** zonas anterior, média e posterior; direita, centro e esquerda; níveis alto, médio e baixo.
+- **Leitura do movimento:** direção de cada parte, caminho reto ou curvo, nível do corpo e volume (estreito ↔ amplo).
+- **Camadas do desenho:** intensidade (a linha engrossa com a velocidade), forma interna e superfície do gesto.
+- **Caminhos no chão:** quadrado, zigue-zague e reta, espiral e um caminho desenhado pelo próprio usuário.
+- **Prática:** contagem de 1 a 8, metrônomo, controle de andamento e modo espelho.
+
+## Base teórica
+
+Os conceitos de espaço do app seguem o texto *Orientação básica no espaço*, de Rolf Gelewski, professor da Escola de Dança da Universidade da Bahia. O texto foi apresentado ao 1º Encontro de Escolas de Dança do Brasil (Conselho Nacional de Cultura, Curitiba, 1962) e é datado de Salvador, abril de 1961.
+
+## Autoria
+
+Idealização e direção pedagógica: **Reuel Gomes da Silva** (reuel.aulas@gmail.com).
+Desenvolvido com mediação do Claude (Anthropic).
+
+## Licença
+
+- Código: [MIT](LICENSE)
+- Textos e materiais didáticos: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR)
+
+As coreografias incluídas são exemplos criados para o protótipo.

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traço — dança pelo desenho do movimento</title>
+<meta name="claude:search" content="Protótipo de aplicativo para aprender dança pelo desenho do movimento no espaço, com base nos conceitos de orientação espacial de Rolf Gelewski. Um boneco de linhas e pontos dança num palco em 3D; o aluno pode esconder o boneco e ver só o traço de mãos, pés, cabeça e quadril, ver de frente, de cima, de lado ou girar o palco, e ler direção, nível, zona do palco e amplitude. Tem caminhos retos e curvos, forma interna, superfície do gesto, contagem, metrônomo, espelho, modo memória e desenho do próprio caminho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#14161b,#eef0f3);--muted:light-dark(#5b6270,#9aa3b2);--band:#e8453c;--stage:light-dark(#f1f2f5,#161a21);--floor:light-dark(#e2e5ec,#222935);--line:light-dark(#d3d7df,#323a47);--chip:light-dark(#ffffff,#1d222b);--acc:#1d3fae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:22px 20px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:0;max-width:52ch}
+</style>
+<header><div class="in">
+  <h1>Traço</h1>
+  <p>Cada movimento deixa um desenho no espaço. Veja o desenho, esconda o boneco e dance o traço.</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px 20px 8px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stagebox{background:var(--stage);border-radius:18px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:grab}
+canvas.draw{cursor:crosshair}
+.hint{position:absolute;left:14px;top:12px;right:14px;font-size:13px;color:var(--muted);pointer-events:none}
+.count{display:flex;gap:6px;padding:10px 12px 12px;flex-wrap:wrap;justify-content:center}
+.count span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px Outfit,sans-serif;background:var(--chip);color:var(--muted);transition:background .12s,color .12s,transform .12s}
+.count span.on{background:var(--band);color:#fff;transform:scale(1.12)}
+.transport{display:flex;gap:8px;align-items:center;padding:0 12px 14px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:600}
+.btn.big{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:110px}
+.btn.on{background:var(--band);border-color:var(--band);color:#fff}
+.transport input[type=range]{flex:1 1 160px;accent-color:var(--band);height:44px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:600px){.read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.read>div{background:var(--stage);border-radius:14px;padding:10px 14px}
+.read small{display:block;font-size:13px;color:var(--muted)}
+.read b{font:700 20px/1.2 Outfit,sans-serif}
+.amp{height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
+.amp i{display:block;height:100%;background:var(--band);width:0}
+.parts-read{grid-column:1/-1}
+.parts-read p{margin:4px 0;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.parts-read i{width:12px;height:12px;border-radius:50%;flex:none;align-self:center}
+.parts-read em{font-style:normal;color:var(--muted)}
+</style>
+<main>
+<section>
+  <div class="stagebox">
+    <div class="hint" id="hint"></div>
+    <canvas id="cv" aria-label="Palco com a coreografia; arraste para girar"></canvas>
+    <div class="count" id="count"></div>
+    <div class="transport">
+      <button class="btn" id="prev" aria-label="Tempo anterior">◀ Tempo</button>
+      <button class="btn big" id="play">▶ Tocar</button>
+      <button class="btn" id="next" aria-label="Próximo tempo">Tempo ▶</button>
+      <input type="range" id="scrub" min="0" max="7.99" step="0.01" value="0" aria-label="Posição na coreografia">
+    </div>
+  </div>
+  <div class="read" aria-live="off">
+    <div><small>Zona do palco (lados do dançarino)</small><b id="rz">—</b></div>
+    <div><small>Nível do corpo</small><b id="rn">—</b></div>
+    <div><small>Volume: estreito ↔ amplo</small><b id="ra">—</b><div class="amp"><i id="rab"></i></div></div>
+    <div class="parts-read"><small>Leitura do movimento: direção e caminho de cada parte traçada</small><div id="rp"></div></div>
+  </div>
+</section>
+
+<style>
+aside{display:grid;gap:18px}
+.grp h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.grp h4{font:600 13px Inter,sans-serif;color:var(--muted);margin:10px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:500;text-align:left;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button small{display:block;font-size:13px;opacity:.75;font-weight:400}
+.parts button{display:flex;align-items:center;gap:8px}
+.parts i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.parts button[aria-pressed=false] i{opacity:.35}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row input[type=range]{flex:1;accent-color:var(--band);height:44px}
+.row b{font-family:Outfit,sans-serif;font-size:20px;min-width:4ch}
+.sw{display:flex;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer;padding-top:10px;line-height:1.3}
+.sw input{width:22px;height:22px;accent-color:var(--band);flex:none;margin:0}
+.sw small{display:block;color:var(--muted);font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+<aside>
+  <div class="grp"><h3>Coreografia</h3>
+    <h4>Formas no corpo</h4><div class="seg" id="chA"></div>
+    <h4>Caminhos no chão</h4><div class="seg" id="chB"></div>
+    <div style="margin-top:8px"><button class="btn" id="drawBtn">✎ Desenhar meu caminho</button></div>
+    <p class="note">Coreografias de exemplo criadas para este protótipo, cada uma com 8 tempos.</p></div>
+  <div class="grp"><h3>Como ver</h3><div class="seg" id="modes"></div></div>
+  <div class="grp"><h3>De onde ver</h3><div class="seg" id="views"></div>
+    <p class="note">Arraste o palco para dar a volta ao redor do dançarino.</p></div>
+  <div class="grp"><h3>Traçar quais partes</h3><div class="seg parts" id="parts"></div></div>
+  <div class="grp"><h3>Camadas do desenho</h3>
+    <label class="sw"><input type="checkbox" id="L_inten" checked><span>Intensidade<small>a linha engrossa onde o movimento é mais rápido</small></span></label>
+    <label class="sw"><input type="checkbox" id="L_int"><span>Forma interna<small>preenche o espaço que o traço cerca</small></span></label>
+    <label class="sw"><input type="checkbox" id="L_sup"><span>Superfície do gesto<small>a pincelada larga que o braço ou a perna varre</small></span></label>
+    <label class="sw"><input type="checkbox" id="L_guia" checked><span>Zonas e níveis<small>divisões do palco e alturas alto, médio e baixo</small></span></label>
+  </div>
+  <div class="grp"><h3>Andamento</h3>
+    <div class="row"><input type="range" id="bpm" min="40" max="140" step="2" aria-label="Batidas por minuto"><b id="bpmv"></b><span class="note" style="margin:0">bpm</span></div>
+    <label class="sw"><input type="checkbox" id="metro"><span>Metrônomo<small>bipe a cada tempo, mais agudo no 1</small></span></label>
+    <label class="sw"><input type="checkbox" id="mirror" checked><span>Ver como espelho<small>a direita do dançarino aparece à direita da tela; é só copiar</small></span></label>
+  </div>
+</aside>
+</main>
+
+<style>
+.how{max-width:1240px;margin:auto;padding:28px 20px 12px}
+.how h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.steps div{border-top:4px solid var(--band);padding-top:12px}
+.steps div:nth-child(2n){border-color:var(--acc)}
+.steps div:nth-child(3n){border-color:var(--ink)}
+.steps h3{font-size:19px;margin-bottom:6px}
+.steps p{margin:0;color:var(--muted)}
+.src{font-size:13px;color:var(--muted);margin:18px 0 0}
+</style>
+<section class="how">
+  <h2>Do boneco ao seu próprio movimento</h2>
+  <div class="steps">
+    <div><h3>1. Boneco</h3><p>Entenda o passo: quem se mexe, para onde e em qual tempo. Um rastro curto mostra o gesto que acabou de acontecer.</p></div>
+    <div><h3>2. Boneco + traço</h3><p>Ligue o corpo ao desenho. Os números marcam onde cada parte está em cada tempo da contagem.</p></div>
+    <div><h3>3. Só o traço</h3><p>O boneco some. Um ponto percorre o desenho no ritmo, e você o segue com o seu corpo.</p></div>
+    <div><h3>4. Memória</h3><p>O traço aparece numa volta e depois some. Dance de memória e use “Rever o traço” quando precisar.</p></div>
+  </div>
+</section>
+<section class="how" style="padding-bottom:48px">
+  <h2>O espaço da dança, segundo Rolf Gelewski</h2>
+  <div class="steps" id="gel"></div>
+  <p class="src">Base: Rolf Gelewski, <i>Orientação básica no espaço</i>. Trabalho apresentado no 1º Encontro de Escolas de Dança do Brasil, Curitiba, 1962 (texto datado de Salvador, abril de 1961).</p>
+</section>
+
+<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+
+<script>
+{
+const rad=Math.PI/180,sm=f=>f*f*(3-2*f),$=id=>document.getElementById(id);
+const GEL=[
+ ['Três dimensões','O palco tem zonas anterior, média e posterior, lados direito e esquerdo, e três regiões de altura: alto, médio e baixo. Ligue “Zonas e níveis” e acompanhe a leitura.'],
+ ['Direções do espaço','Frente, trás, lados, diagonais, cima e baixo. A leitura nomeia a direção de cada parte a cada instante; a coreografia “Direções” percorre todas.'],
+ ['Reta e curva','A reta é o caminho mais ativo e concentrado; a curva é viva e se transforma. Compare o quadrado e o zigue-zague com a espiral.'],
+ ['Ver de muitos lados','Como uma estátua, a forma só se revela por vários ângulos. Veja de cima, de lado ou gire o palco.'],
+ ['Volumes: amplidão e estreiteza','Toda forma se dilata e se contrai. O medidor mostra o quanto o corpo ocupa o espaço ao seu redor.'],
+ ['Forma interna','O traço cerca um espaço, como as margens cercam um lago. A camada “Forma interna” torna esse espaço visível.'],
+ ['Desenho invisível','O braço que se move de lado varre uma superfície, como um pincel muito largo. Veja na camada “Superfície do gesto”.'],
+ ['Intensidade','Quanto mais intenso e rápido o movimento, mais forte o desenho. A linha engrossa onde o gesto acelera.']
+];
+$('gel').innerHTML=GEL.map(g=>`<div><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('');
+
+const J={
+  maoD:{n:'Mão direita',c:'#2563eb',b:'shR'},
+  maoE:{n:'Mão esquerda',c:'#d6336c',b:'shL'},
+  peD:{n:'Pé direito',c:'#0f9d58',b:'hR'},
+  peE:{n:'Pé esquerdo',c:'#e69500',b:'hL'},
+  cab:{n:'Cabeça',c:'#0891b2'},
+  quad:{n:'Quadril',c:'#7a8394'}
+};
+const KEYS=['maoD','maoE','peD','peE','cab','quad','shR','shL','hR','hL'];
+const P=['x','z','turn','lean','bend','shR','fR','elR','shL','fL','elL','hpR','hfR','knR','hpL','hfL','knL','jump'];
+const K=o=>({x:0,z:0,turn:0,lean:0,bend:0,shR:8,fR:0,elR:0,shL:8,fL:0,elL:0,hpR:4,hfR:0,knR:0,hpL:4,hfL:0,knL:0,jump:0,...o});
+const pl={hpR:22,knR:-44,hpL:22,knL:-44};
+const sq={hpR:90,hfR:90,knR:-100,hpL:90,hfL:90,knL:-100};
+const clap={shR:80,fR:110,shL:80,fL:110};
+const polyBeats=pts=>t=>{const n=pts.length,u=t*n/8,i=Math.floor(u)%n,f=sm(u-Math.floor(u)),a=pts[i],b=pts[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+function arcPath(pts){
+  const n=pts.length,cum=[0];
+  for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  const tot=cum[n];
+  return t=>{const L=tot*((t%8)/8);let i=0;while(i<n-1&&cum[i+1]<L)i++;const a=pts[i],b=pts[(i+1)%n],f=(L-cum[i])/((cum[i+1]-cum[i])||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+}
+const CH=[
+ {g:'A',id:'onda',n:'Onda de braços',d:'curvas no plano da frente',bpm:80,parts:['maoD','maoE'],k:[
+  K({}),K({shR:70,elR:-35,shL:20,elL:-10}),K({shR:140,elR:-25,shL:70,elL:-35}),K({shR:172,shL:140,elL:-25}),
+  K({shR:172,shL:172}),K({shR:120,elR:35,shL:120,elL:35,...pl}),K({shR:70,elR:40,shL:70,elL:40,...pl}),
+  K({shR:-25,elR:-20,shL:-25,elL:-20}),K({})]},
+ {g:'A',id:'circ',n:'Círculo de braço',d:'curva fechada, forma interna',bpm:72,parts:['maoD','maoE'],k:[
+  K({}),K({shR:95,lean:5,x:.04}),K({shR:180,...pl}),K({shR:270,lean:-5,x:-.04}),K({shR:368}),
+  K({shR:368,shL:95,lean:-5,x:-.04}),K({shR:368,shL:180,...pl}),K({shR:368,shL:270,lean:5,x:.04}),K({shR:368,shL:368})]},
+ {g:'A',id:'niveis',n:'Níveis',d:'alto, médio e baixo',bpm:76,parts:['maoD','cab'],k:[
+  K({}),K({shR:120,shL:120}),K({shR:175,shL:175,jump:.22,hpR:8,hpL:8}),K({shR:90,shL:90}),
+  K({...sq,bend:25,shR:60,fR:90,shL:60,fL:90}),K({...sq,bend:35,shR:20,fR:90,shL:20,fL:90}),
+  K({...pl,shR:90,fR:40,shL:90,fL:40}),K({shR:150,shL:150}),K({})]},
+ {g:'A',id:'dir',n:'Direções',d:'frente, cima, lado, trás, baixo',bpm:84,parts:['maoD','peD','peE'],lin:['x','z'],k:[
+  K({}),
+  K({z:.35,hpR:30,hfR:90,knR:-10,shR:85,fR:90,shL:85,fL:90}),
+  K({shR:175,shL:175,jump:.12}),
+  K({x:-.35,hpR:30,lean:-8,shR:90,shL:20}),
+  K({}),
+  K({z:-.35,hpL:30,hfL:-90,bend:-8,shR:45,fR:-90,shL:45,fL:-90}),
+  K({...sq,bend:20,shR:30,fR:90,shL:30,fL:90}),
+  K({x:.35,hpL:30,lean:8,shL:90,shR:20}),
+  K({})]},
+ {g:'A',id:'palma',n:'Passo e palma',d:'lado, palma, salto',bpm:96,parts:['peD','peE','maoD'],k:[
+  K({}),K({x:-.2,lean:-6,hpR:28,knR:-6,shR:60,shL:60}),K({x:-.3,...clap}),K({x:-.3,shR:15,shL:15,hpR:12,knR:-24,hpL:12,knL:-24}),
+  K({x:-.1,lean:6,hpL:28,knL:-6,shR:60,shL:60}),K({x:0,...clap}),K({shR:150,shL:150,...pl}),
+  K({shR:172,shL:172,jump:.14,hpR:10,hpL:10}),K({})]},
+ {g:'B',id:'quad',n:'Quadrado',d:'retas e ângulos',bpm:84,parts:['quad','maoD'],walk:true,base:{shR:22,shL:22},
+  path:polyBeats([[-.8,.6],[.8,.6],[.8,-.6],[-.8,-.6]])},
+ {g:'B',id:'zig',n:'Zigue-zague e reta',d:'formação angular aberta',bpm:84,parts:['quad'],walk:true,base:{shR:22,shL:22},
+  path:polyBeats([[-1,.6],[-.5,-.35],[0,.6],[.5,-.35],[1,.6],[1,-.8],[0,-.8],[-1,-.8]])},
+ {g:'B',id:'esp',n:'Espiral',d:'a curva se enrola e desenrola',bpm:72,parts:['quad'],walk:true,base:{shR:70,shL:70,fR:10,fL:10},
+  path:t=>{const r=.15+.7*Math.abs(t-4)/4,th=t/8*4*Math.PI;return[r*Math.cos(th)*1.05,r*Math.sin(th)*.95]}}
+];
+const MODES=[{id:'boneco',n:'Boneco',d:'com rastro curto'},{id:'ambos',n:'Boneco + traço',d:'corpo e desenho'},{id:'traco',n:'Só o traço',d:'foco no movimento'},{id:'memo',n:'Memória',d:'o traço some'}];
+const VIEWS=[{id:'frente',n:'Plateia',d:'de frente',y:0,p:10},{id:'cima',n:'De cima',d:'o caminho no chão',y:0,p:90},{id:'lado',n:'De lado',d:'a profundidade',y:90,p:8},{id:'girar',n:'Girar',d:'volta lenta',y:null,p:22}];
+
+const S={ch:CH[0],mode:'traco',view:'frente',parts:new Set(CH[0].parts),t:0,play:false,bpm:80,mirror:true,metro:false,cycle:0,
+  L:{inten:true,int:false,sup:false,guia:true},cam:{y:0,p:10,ty:0,tp:10},auto:false,drawing:false,draft:null};
+
+const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
+function poseAt(ch,t){
+  let o;
+  if(ch.k){
+    const k=ch.k,i=Math.min(7,Math.floor(t)),f=t-i,lin=ch.lin||[];o={};
+    const v=(j,p)=>j<0?k[j+8][p]-(k[8][p]-k[0][p]):j>8?k[j-8][p]+(k[8][p]-k[0][p]):k[j][p];
+    for(const p of P)o[p]=lin.includes(p)?v(i,p)+(v(i+1,p)-v(i,p))*sm(f):cr(v(i-1,p),v(i,p),v(i+1,p),v(i+2,p),f);
+  }else o=K(ch.base||{});
+  if(ch.path){
+    const p=ch.path(t);o.x=p[0];o.z=p[1];
+    if(ch.walk){
+      const a=ch.path((t+.05)%8),b=ch.path((t+7.95)%8),dx=a[0]-b[0],dz=a[1]-b[1];
+      if(Math.hypot(dx,dz)>.006){
+        const ph=Math.sin(Math.PI*t),lr=Math.max(0,ph),ll=Math.max(0,-ph);
+        Object.assign(o,{hpR:4+26*lr,hfR:Math.atan2(dz,-dx)/rad,knR:-30*lr,hpL:4+26*ll,hfL:Math.atan2(dz,dx)/rad,knL:-30*ll,fR:o.fR+25*ph,fL:o.fL-25*ph});
+      }
+    }
+  }
+  return o;
+}
+function fk(p){
+  const L=p.lean*rad,B=p.bend*rad,T=p.turn*rad;
+  const up=[Math.sin(L),Math.cos(L)*Math.cos(B),Math.cos(L)*Math.sin(B)],r=[Math.cos(L),-Math.sin(L),0];
+  const ad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+  const d3=(a,f,s)=>[s*Math.sin(a*rad)*Math.cos(f*rad),-Math.cos(a*rad),Math.sin(a*rad)*Math.sin(f*rad)];
+  const o={pel:[0,0,0]};
+  o.neck=ad(o.pel,up,.55);o.head=ad(o.neck,up,.17);
+  o.shR=ad(o.neck,r,-.17);o.shL=ad(o.neck,r,.17);
+  o.elR=ad(o.shR,d3(p.shR,p.fR,-1),.28);o.maoD=ad(o.elR,d3(p.shR+p.elR,p.fR,-1),.26);
+  o.elL=ad(o.shL,d3(p.shL,p.fL,1),.28);o.maoE=ad(o.elL,d3(p.shL+p.elL,p.fL,1),.26);
+  o.hR=ad(o.pel,r,-.09);o.hL=ad(o.pel,r,.09);
+  o.knR=ad(o.hR,d3(p.hpR,p.hfR,-1),.4);o.peD=ad(o.knR,d3(p.hpR+p.knR,p.hfR,-1),.4);
+  o.knL=ad(o.hL,d3(p.hpL,p.hfL,1),.4);o.peE=ad(o.knL,d3(p.hpL+p.knL,p.hfL,1),.4);
+  const dy=p.jump-Math.min(o.peD[1],o.peE[1]),c=Math.cos(T),s=Math.sin(T);
+  for(const q in o){const v=o[q];o[q]=[v[0]*c+v[2]*s+p.x,v[1]+dy,-v[0]*s+v[2]*c+p.z]}
+  o.cab=o.head;o.quad=o.pel;
+  return o;
+}
+const at=t=>fk(poseAt(S.ch,t));
+let paths={},spd={};
+function buildPaths(){
+  paths={};spd={};
+  for(const j of KEYS)paths[j]=[];
+  for(let i=0;i<=800;i++){const b=at(i/100);for(const j of KEYS)paths[j].push(b[j])}
+  for(const j of KEYS){
+    const p=paths[j],s=[];let mx=1e-6;
+    for(let i=0;i<800;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);s.push(d);if(d>mx)mx=d}
+    spd[j]=s.map(d=>d/mx);
+  }
+}
+
+const cv=$('cv'),cx=cv.getContext('2d'),probe=$('probe');
+let W=0,H=0,Sc=1,OX=0,OY=0,C={};
+function cols(){
+  const g=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+  C={ink:g('--ink'),stage:g('--stage'),mut:g('--muted'),line:g('--line'),floor:g('--floor')};
+}
+function size(){const d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function raw(p){
+  const y=S.cam.y*rad,pp=S.cam.p*rad,c=Math.cos(y),s=Math.sin(y);
+  const X=p[0]*c-p[2]*s,Zc=p[0]*s+p[2]*c,Y=p[1]*Math.cos(pp)-Zc*Math.sin(pp);
+  return[(S.mirror?-1:1)*X,-Y];
+}
+const BOX=[];for(const x of[-1.45,1.45])for(const z of[-1.15,1.15])for(const y of[0,2.25])BOX.push([x,y,z]);BOX.push([0,0,1.45]);
+function fit(){
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;
+  for(const p of BOX){const r=raw(p);a=Math.min(a,r[0]);b=Math.max(b,r[0]);c=Math.min(c,r[1]);d=Math.max(d,r[1])}
+  Sc=Math.min((W-28)/(b-a),(H-40)/(d-c));OX=W/2-Sc*(a+b)/2;OY=H/2+8-Sc*(c+d)/2;
+}
+const pj=p=>{const r=raw(p);return[OX+r[0]*Sc,OY+r[1]*Sc]};
+
+function poly(pr,col,w,al){
+  if(pr.length<2)return;cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';
+  cx.beginPath();pr.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.globalAlpha=1;
+}
+function stroke(j,pr,a,b,col,al){
+  const w=Math.max(3,Sc*.028);
+  if(!S.L.inten){poly(pr.slice(a,b+1),col,w,al);return}
+  cx.globalAlpha=al;cx.strokeStyle=col;cx.lineCap='round';
+  for(let i=a;i<b;i++){cx.lineWidth=w*(.3+1.6*spd[j][i]);cx.beginPath();cx.moveTo(pr[i][0],pr[i][1]);cx.lineTo(pr[i+1][0],pr[i+1][1]);cx.stroke()}
+  cx.globalAlpha=1;
+}
+function dot(q,r,fill,st,lw){cx.beginPath();cx.arc(q[0],q[1],r,0,7);if(fill){cx.fillStyle=fill;cx.fill()}if(st){cx.strokeStyle=st;cx.lineWidth=lw||2;cx.stroke()}}
+function text(q,s,col,sz,al){cx.fillStyle=col;cx.font=`600 ${sz}px Inter,sans-serif`;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,q[0],q[1])}
+function arrow(pr,col){
+  const a=pr[788],b=pr[799],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(9,Sc*.065);
+  if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)return;
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(b[0]+Math.cos(an)*s*.6,b[1]+Math.sin(an)*s*.6);
+  cx.lineTo(b[0]+Math.cos(an+2.5)*s,b[1]+Math.sin(an+2.5)*s);cx.lineTo(b[0]+Math.cos(an-2.5)*s,b[1]+Math.sin(an-2.5)*s);cx.fill();
+}
+function beats(pr,col){
+  const r=Math.max(9,Sc*.042);cx.font=`700 ${Math.round(r*1.1)}px Outfit,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+  for(let b=0;b<8;b++){const q=pr[b*100],cur=Math.floor(S.t)===b;dot(q,r,cur?col:C.stage,col,2);cx.fillStyle=cur?'#fff':col;cx.fillText(b+1,q[0],q[1]+1)}
+}
+function stage(){
+  const F=[[-1.45,0,-1.15],[1.45,0,-1.15],[1.45,0,1.15],[-1.45,0,1.15]].map(pj);
+  cx.fillStyle=C.floor;cx.beginPath();F.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();
+  const fs=Math.max(11,Math.min(14,Sc*.06));
+  if(S.L.guia){
+    cx.setLineDash([5,5]);
+    for(const x of[-.483,.483])poly([pj([x,0,-1.15]),pj([x,0,1.15])],C.line,1.5,1);
+    for(const z of[-.383,.383])poly([pj([-1.45,0,z]),pj([1.45,0,z])],C.line,1.5,1);
+    if(S.cam.p<45){
+      for(const y of[1.15,1.75])poly([pj([-1.45,y,0]),pj([1.45,y,0])],C.line,1.5,1);
+    }
+    cx.setLineDash([]);
+    if(S.cam.p<45){
+      text(pj([-1.4,2.02,0]),'alto',C.mut,fs,'left');text(pj([-1.4,1.45,0]),'médio',C.mut,fs,'left');text(pj([-1.4,.55,0]),'baixo',C.mut,fs,'left');
+    }
+    if(S.cam.p>35){
+      [['posterior',-.77],['média',0],['anterior',.77]].forEach(([s,z])=>text(pj([-1.4,0,z]),s,C.mut,fs,'left'));
+      [['direita',-.97],['centro',0],['esquerda',.97]].forEach(([s,x])=>text(pj([x,0,-1.05]),s,C.mut,fs));
+    }
+  }
+  text(pj([0,0,1.36]),'plateia',C.mut,fs+1);
+}
+function figure(b){
+  const w=Math.max(4,Sc*.048),q={};for(const k in b)q[k]=pj(b[k]);
+  for(const s of[['shR','shL'],['hR','hL'],['neck','pel'],['shR','elR','maoD'],['shL','elL','maoE'],['hR','knR','peD'],['hL','knL','peE']])poly(s.map(k=>q[k]),C.ink,w,1);
+  dot(q.head,Sc*.1,C.ink);
+  for(const j of['maoD','maoE','peD','peE','quad']){const on=S.parts.has(j);dot(q[j],on?Sc*.04:Sc*.028,on?J[j].c:C.ink,on?C.stage:null,2)}
+  if(S.parts.has('cab'))dot(q.head,Sc*.1,null,J.cab.c,4);
+}
+function draw(){
+  if(!W)return;
+  fit();cx.clearRect(0,0,W,H);stage();
+  const m=S.mode,sel=[...S.parts],n=Math.min(800,Math.floor(S.t*100)),b=at(S.t);
+  const memoHide=m==='memo'&&S.cycle>0,showT=m==='ambos'||m==='traco'||(m==='memo'&&!memoHide);
+  const PR={};for(const j of KEYS)PR[j]=paths[j].map(pj);
+  if(S.L.sup&&m!=='memo'){
+    const a=m==='boneco'?Math.max(0,n-100):0,e=m==='ambos'?800:n;
+    for(const j of sel){if(!J[j].b)continue;const pr=PR[j],pb=PR[J[j].b];cx.fillStyle=J[j].c;cx.globalAlpha=.07;
+      for(let i=a;i<e;i+=3){const k=Math.min(e,i+3);cx.beginPath();cx.moveTo(pb[i][0],pb[i][1]);cx.lineTo(pr[i][0],pr[i][1]);cx.lineTo(pr[k][0],pr[k][1]);cx.lineTo(pb[k][0],pb[k][1]);cx.fill()}
+      cx.globalAlpha=1}
+  }
+  if(showT){
+    if(S.L.int)for(const j of sel){const pr=PR[j];cx.fillStyle=J[j].c;cx.globalAlpha=.13;cx.beginPath();pr.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();cx.globalAlpha=1}
+    for(const j of sel){
+      if(m==='ambos')stroke(j,PR[j],0,800,J[j].c,.9);
+      else{stroke(j,PR[j],0,800,J[j].c,.2);stroke(j,PR[j],0,n,J[j].c,.95)}
+    }
+    for(const j of sel){dot(PR[j][0],Sc*.034,J[j].c);arrow(PR[j],J[j].c)}
+    if(sel.length<=3)for(const j of sel)beats(PR[j],J[j].c);
+  }
+  if(m==='boneco')for(const j of sel)stroke(j,PR[j],Math.max(0,n-80),n,J[j].c,.55);
+  if(m==='boneco'||m==='ambos')figure(b);
+  if(m==='traco'||m==='memo')for(const j of sel){const q=pj(b[j]);cx.globalAlpha=.25;dot(q,Sc*.085,J[j].c);cx.globalAlpha=1;dot(q,Sc*.048,J[j].c,C.stage,3)}
+  if(memoHide)text([W/2,H*.1],'De memória: siga a contagem',C.mut,Math.max(14,Sc*.065));
+  if(S.draft&&S.draft.length>1){cx.setLineDash([6,6]);poly(S.draft.map(p=>pj([p[0],0,p[1]])),'#e8453c',4,1);cx.setLineDash([])}
+  $('hint').textContent=S.drawing?'Desenhe o caminho no chão com o dedo ou o mouse; ele se fecha sozinho até o ponto de partida.':
+    m==='traco'?'Siga o ponto com o seu corpo':m==='memo'?(memoHide?'':'Observe esta volta; depois o traço some'):m==='ambos'?'Os números são os tempos da contagem':'Rastro: o gesto que acabou de acontecer';
+  const cur=Math.floor(S.t);countEl.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',i===cur));
+  scrub.value=S.t.toFixed(2);
+  if(++fr%5===0)readout(b,n);
+}
+let fr=0;
+
+function dirName(v){
+  const l=Math.hypot(v[0],v[1],v[2]);if(l<.0025)return'pausa';
+  const x=v[0]/l,y=v[1]/l,z=v[2]/l,w=[];
+  if(y>.45)w.push('para cima');else if(y<-.45)w.push('para baixo');
+  const f=z>.35?'frente':z<-.35?'trás':'',s=-x>.35?'direita':-x<-.35?'esquerda':'';
+  if(f&&s)w.push(`diagonal ${f}-${s}`);else if(f)w.push(f==='frente'?'para a frente':'para trás');else if(s)w.push(`para a ${s}`);
+  return w.join(' e ')||'no lugar';
+}
+function shape(p,i){
+  const a=p[(i+788)%800],b=p[i],c=p[(i+12)%800],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]];
+  const lu=Math.hypot(...u),lv=Math.hypot(...v);if(lu<.02||lv<.02)return'';
+  const an=Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(lu*lv))))/rad;
+  return an<7?'caminho reto':an>60?'ângulo':'caminho curvo';
+}
+function readout(b,n){
+  const q=b.quad,zz=q[2]>.383?'anterior':q[2]<-.383?'posterior':'média',xx=q[0]<-.483?'direita':q[0]>.483?'esquerda':'centro';
+  $('rz').textContent=`${zz} · ${xx}`;
+  const top=Math.max(b.head[1],b.maoD[1],b.maoE[1]);
+  $('rn').textContent=top>1.75?'alto':b.head[1]>1.15?'médio':'baixo';
+  const c=[(b.pel[0]+b.neck[0])/2,(b.pel[1]+b.neck[1])/2,(b.pel[2]+b.neck[2])/2];
+  const r=['maoD','maoE','peD','peE'].reduce((s,k)=>s+Math.hypot(b[k][0]-c[0],b[k][1]-c[1],b[k][2]-c[2]),0)/4;
+  const a=Math.max(0,Math.min(1,(r-.6)/.38));
+  $('ra').textContent=a<.33?'estreito':a<.66?'médio':'amplo';$('rab').style.width=(a*100).toFixed(0)+'%';
+  const i=Math.min(799,n);
+  $('rp').innerHTML=[...S.parts].map(j=>{const p=paths[j],v=[p[i+1][0]-p[i][0],p[i+1][1]-p[i][1],p[i+1][2]-p[i][2]],sh=shape(p,i);
+    return`<p><i style="background:${J[j].c}"></i><strong>${J[j].n}</strong> ${dirName(v)}${sh?` <em>· ${sh}</em>`:''}</p>`}).join('')||'<p><em>Escolha ao menos uma parte para traçar.</em></p>';
+}
+
+const countEl=$('count'),scrub=$('scrub'),playB=$('play'),bpmI=$('bpm');
+countEl.innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<span>${n}</span>`).join('');
+function seg(el,items,isOn,on){
+  el.innerHTML=items.map(i=>`<button data-id="${i.id}" aria-pressed="${isOn(i)}">${i.html||i.n}${i.d?`<small>${i.d}</small>`:''}</button>`).join('');
+  el.onclick=e=>{const btn=e.target.closest('button[data-id]');if(btn)on(btn.dataset.id)};
+}
+function pickCh(id){S.ch=CH.find(c=>c.id===id);S.parts=new Set(S.ch.parts);S.bpm=S.ch.bpm;S.t=0;S.cycle=0;buildPaths();ui()}
+function setView(id){S.view=id;const v=VIEWS.find(x=>x.id===id);S.auto=id==='girar';if(v.y!==null)S.cam.ty=v.y;S.cam.tp=v.p;ui()}
+function ui(){
+  seg($('chA'),CH.filter(c=>c.g==='A'),i=>i===S.ch,pickCh);
+  seg($('chB'),CH.filter(c=>c.g==='B'),i=>i===S.ch,pickCh);
+  seg($('modes'),MODES,i=>i.id===S.mode,id=>{S.mode=id;S.cycle=0;ui()});
+  if(S.mode==='memo'){const r=document.createElement('button');r.textContent='↺ Rever o traço';r.className='btn';r.onclick=()=>{S.cycle=0};$('modes').appendChild(r)}
+  seg($('views'),VIEWS,i=>i.id===S.view,setView);
+  seg($('parts'),Object.keys(J).map(id=>({id,n:J[id].n,html:`<i style="background:${J[id].c}"></i>${J[id].n}`})),i=>S.parts.has(i.id),id=>{S.parts.has(id)?S.parts.delete(id):S.parts.add(id);ui()});
+  bpmI.value=S.bpm;$('bpmv').textContent=S.bpm;
+  $('drawBtn').classList.toggle('on',S.drawing);$('drawBtn').textContent=S.drawing?'✕ Cancelar desenho':'✎ Desenhar meu caminho';
+  cv.classList.toggle('draw',S.drawing);
+}
+bpmI.oninput=()=>{S.bpm=+bpmI.value;$('bpmv').textContent=S.bpm};
+$('mirror').onchange=e=>{S.mirror=e.target.checked};
+$('metro').onchange=e=>{S.metro=e.target.checked;if(S.metro)audio()};
+for(const k of['inten','int','sup','guia'])$('L_'+k).onchange=e=>{S.L[k]=e.target.checked};
+$('drawBtn').onclick=()=>{S.drawing=!S.drawing;S.draft=null;if(S.drawing){setPlay(false);setView('cima');S.cam.y=0;S.cam.p=90}ui()};
+
+let drag=null;
+function floorPt(e){const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+  return[Math.max(-1.4,Math.min(1.4,(sx-OX)/Sc*(S.mirror?-1:1))),Math.max(-1.1,Math.min(1.1,(sy-OY)/Sc))]}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+  if(S.drawing){S.cam.y=0;S.cam.p=90;S.draft=[floorPt(e)]}else drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointermove',e=>{
+  if(S.drawing&&S.draft){const p=floorPt(e),l=S.draft[S.draft.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.04)S.draft.push(p)}
+  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
+    S.cam.ty=S.cam.y=S.cam.y-dx*.4;S.cam.tp=S.cam.p=Math.max(0,Math.min(90,S.cam.p+dy*.3));
+    if(S.view!=='livre'||S.auto){S.view='livre';S.auto=false;ui()}}
+});
+cv.addEventListener('pointerup',()=>{
+  drag=null;
+  if(S.drawing&&S.draft){
+    if(S.draft.length>=5){
+      const c={g:'B',id:'meu',n:'Meu caminho',d:'desenhado por você',bpm:80,parts:['quad'],walk:true,base:{shR:22,shL:22},path:arcPath(S.draft)};
+      const i=CH.findIndex(x=>x.id==='meu');i>=0?CH[i]=c:CH.push(c);
+      S.drawing=false;S.draft=null;pickCh('meu');
+    }else S.draft=null;
+  }
+});
+
+let ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function beep(first){
+  if(!ac||!S.metro)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.frequency.value=first?1320:880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08);
+}
+function setPlay(v){S.play=v;playB.textContent=v?'❚❚ Pausar':'▶ Tocar';if(v){audio();beep(Math.floor(S.t)===0)}}
+playB.onclick=()=>setPlay(!S.play);
+$('prev').onclick=()=>{setPlay(false);S.t=(Math.ceil(S.t)-1+8)%8};
+$('next').onclick=()=>{setPlay(false);S.t=(Math.floor(S.t)+1)%8};
+scrub.oninput=()=>{setPlay(false);S.t=+scrub.value};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();setPlay(!S.play)}});
+new MutationObserver(cols).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',cols);
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(S.play){const ob=Math.floor(S.t);S.t+=dt*S.bpm/60;if(S.t>=8){S.t-=8;S.cycle++}const nb=Math.floor(S.t);if(nb!==ob)beep(nb===0)}
+  if(S.auto)S.cam.ty+=dt*14;
+  const k=Math.min(1,dt*6);S.cam.y+=(S.cam.ty-S.cam.y)*k;S.cam.p+=(S.cam.tp-S.cam.p)*k;
+  draw();requestAnimationFrame(loop);
+}
+cols();buildPaths();ui();size();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
