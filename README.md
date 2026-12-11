@@ -26,6 +26,17 @@ O Traço funciona como app (PWA): abre em tela cheia, tem ícone próprio e func
 - **Caminhos no chão:** quadrado, zigue-zague e reta, espiral e caminhos desenhados pelo próprio usuário. No desenho dá para traçar em vários traços, desfazer, usar ímã na grade, escolher curva suave ou retas, figura fechada ou ida e volta, para onde o dançarino olha e a posição dos braços. Os caminhos ficam salvos no navegador.
 - **Prática:** contagem de 1 a 8, metrônomo, controle de andamento e modo espelho.
 
+## Eixos de trabalho
+
+1. **Ponto e linha** — que desenho o gesto deixa no ar? (Klee, Kandinsky, Marey)
+2. **Espaço** — onde estou, para onde vou, em que altura? (Gelewski, Delsarte, Schlemmer)
+3. **Caminho no chão** — que figura o deslocamento desenha? (Feuillet, Rameau, Gelewski)
+4. **Tempo e ritmo** — em que tempo cada parte do desenho acontece? (Arbeau, Feuillet, Dalcroze)
+5. **Corpo e forma** — que forma o corpo cria e quanto espaço ocupa? (Schlemmer, Delsarte, Gelewski)
+6. **Expressão e cultura** — o que o movimento comunica e de onde vem? (Noverre, Mário de Andrade)
+
+O app traz uma biblioteca com links para essas obras em domínio público.
+
 ## Base teórica
 
 Os conceitos de espaço do app seguem o texto *Orientação básica no espaço*, de Rolf Gelewski, professor da Escola de Dança da Universidade da Bahia. O texto foi apresentado ao 1º Encontro de Escolas de Dança do Brasil (Conselho Nacional de Cultura, Curitiba, 1962) e é datado de Salvador, abril de 1961.

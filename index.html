@@ -211,10 +211,34 @@ aside{display:grid;gap:18px}
     <div><h3>4. Memória</h3><p>O traço aparece numa volta e depois some. Dance de memória e use “Rever o traço” quando precisar.</p></div>
   </div>
 </section>
-<section class="how" style="padding-bottom:48px">
+<style>
+.eixos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.eixo{background:var(--stage);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.eixo b.n{font:800 15px Outfit,sans-serif;color:var(--band)}
+.eixo h3{font-size:22px}
+.eixo .q{margin:0;font-style:italic}
+.eixo p{margin:0;color:var(--muted);font-size:15px}
+.eixo button{align-self:flex-start;margin-top:auto}
+.bib{columns:2 320px;column-gap:32px;padding-left:20px;margin:0}
+.bib li{break-inside:avoid;margin:0 0 10px;color:var(--muted);font-size:15px}
+.bib a{color:var(--acc);font-weight:600}
+:root[data-theme=dark] .bib a{color:#8fa8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bib a{color:#8fa8ff}}
+</style>
+<section class="how">
+  <h2>Seis eixos de trabalho</h2>
+  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Cada eixo tem uma pergunta para o aluno responder com o corpo. O botão “Praticar” prepara o palco para aquele eixo.</p>
+  <div class="eixos" id="eixos"></div>
+</section>
+<section class="how">
   <h2>O espaço da dança, segundo Rolf Gelewski</h2>
   <div class="steps" id="gel"></div>
   <p class="src">Base: Rolf Gelewski, <i>Orientação básica no espaço</i>. Trabalho apresentado no 1º Encontro de Escolas de Dança do Brasil, Curitiba, 1962 (texto datado de Salvador, abril de 1961).</p>
+</section>
+<section class="how" style="padding-bottom:48px">
+  <h2>Biblioteca em domínio público</h2>
+  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Obras livres no Brasil (autores falecidos até 1955) que sustentam os eixos do Traço. Os links levam às edições digitalizadas originais.</p>
+  <ul class="bib" id="bib"></ul>
 </section>
 
 <span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
@@ -233,6 +257,43 @@ const GEL=[
  ['Intensidade','Quanto mais intenso e rápido o movimento, mais forte o desenho. A linha engrossa onde o gesto acelera.']
 ];
 $('gel').innerHTML=GEL.map(g=>`<div><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('');
+const BIB=[
+ ['https://www.loc.gov/item/55003658','Orchésographie','Thoinot Arbeau, 1589','dança contada no compasso, ao som do tambor'],
+ ['https://archive.org/details/choregraphieoula00feui','Chorégraphie','Raoul-Auger Feuillet, 1700','a dança escrita como caminho desenhado no chão'],
+ ['https://www.loc.gov/item/10019566/','Le maître à danser','Pierre Rameau, 1725','postura, passos, braços e a figura em Z do minueto'],
+ ['https://obtic.huma-num.fr/obvil-web/corpus/danse/epub/noverre_lettres-danse_1760_orig.epub','Lettres sur la danse','Jean-Georges Noverre, 1760','a dança como arte de expressão'],
+ ['https://publicdomainreview.org/collection/delsarte-system','Delsarte System of Dramatic Expression','Genevieve Stebbins, 1886','gesto por partes do corpo, zonas e oposições'],
+ ['https://cnum.cnam.fr/PDF/cnum_8KE614.pdf','Le mouvement','Étienne-Jules Marey, 1894','o corpo reduzido a linhas e pontos para ver o traço do movimento'],
+ ['https://www.gutenberg.org/ebooks/21653','The Eurhythmics of Jaques-Dalcroze','Émile Jaques-Dalcroze, 1912','o corpo como instrumento do ritmo'],
+ ['https://digi.ub.uni-heidelberg.de/diglit/klee1925','Pädagogisches Skizzenbuch','Paul Klee, 1925','a linha como um ponto que sai para passear'],
+ ['https://www.getty.edu/research/exhibitions_events/exhibitions/bauhaus/new_artist/body_spirit/theater/','Mensch und Kunstfigur','Oskar Schlemmer, 1925','o dançarino no espaço geométrico do palco'],
+ ['https://www.bauhaus-bookshelf.org/bauhaus-book-9-vassily-kandinsky-point-and-line-to-plane_pdf.html','Punkt und Linie zu Fläche','Wassily Kandinsky, 1926','ponto e linha, com o diagrama de um salto de Palucca'],
+ ['https://germanhistorydocs.org/en/weimar-germany-1918-1933/ghdi:image-4335','Tanzkurven: Zu den Tänzen der Palucca','Wassily Kandinsky, 1926','fotos de dança transformadas em curvas'],
+ ['https://www.redalyc.org/pdf/107/10705404.pdf','Danças dramáticas do Brasil','Mário de Andrade, escrito em 1934–1944','as danças coletivas brasileiras (estudo sobre a obra)']
+];
+$('bib').innerHTML=BIB.map(b=>`<li><a href="${b[0]}" target="_blank" rel="noopener">${b[1]}</a> — ${b[2]}: ${b[3]}.</li>`).join('');
+const EIXOS=[
+ {t:'Ponto e linha',q:'Que desenho o meu gesto deixa no ar?',f:'Klee, Kandinsky, Marey',a:'O boneco some e fica só o traço, com a linha mais grossa onde o gesto acelera e a superfície que o braço varre.',go:{ch:'onda',mode:'traco',view:'frente',L:{inten:true,sup:true,int:false}}},
+ {t:'Espaço',q:'Onde estou, para onde vou, em que altura?',f:'Gelewski, Delsarte, Schlemmer',a:'Palco com zonas e níveis, girando devagar, enquanto a leitura nomeia cada direção.',go:{ch:'dir',mode:'ambos',view:'girar',L:{guia:true,sup:false,int:false}}},
+ {t:'Caminho no chão',q:'Que figura o meu deslocamento desenha?',f:'Feuillet, Rameau, Gelewski',a:'O minueto em Z visto de cima, como nas danças escritas do século XVIII.',go:{ch:'minueto',mode:'ambos',view:'cima',L:{guia:true}}},
+ {t:'Tempo e ritmo',q:'Em que tempo cada parte do desenho acontece?',f:'Arbeau, Feuillet, Dalcroze',a:'Passo e palma com metrônomo: o ponto chega a cada número junto com o bipe.',go:{ch:'palma',mode:'traco',view:'frente',metro:true,L:{sup:false}}},
+ {t:'Corpo e forma',q:'Que forma o meu corpo cria e quanto espaço ocupa?',f:'Schlemmer, Delsarte, Gelewski',a:'O círculo de braço com a forma interna preenchida e o medidor de volume.',go:{ch:'circ',mode:'ambos',view:'frente',L:{int:true,sup:false}}},
+ {t:'Expressão e cultura',q:'O que o meu movimento comunica e de onde ele vem?',f:'Noverre, Mário de Andrade',a:'Você desenha o próprio caminho no chão e escolhe forma, percurso, olhar e braços.',go:{draw:true}}
+];
+$('eixos').innerHTML=EIXOS.map((e,i)=>`<div class="eixo"><b class="n">Eixo ${i+1}</b><h3>${e.t}</h3><p class="q">${e.q}</p><p>${e.a}</p><p style="font-size:13px">Fundamento: ${e.f}</p><button class="btn" data-eixo="${i}">Praticar</button></div>`).join('');
+$('eixos').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-eixo]');if(!b)return;
+  const g=EIXOS[+b.dataset.eixo].go;
+  if(g.draw){startDraw()}
+  else{
+    if(S.drawing)endDraw();
+    pickCh(g.ch);S.mode=g.mode;S.cycle=0;setView(g.view);
+    for(const k in (g.L||{})){S.L[k]=g.L[k];$('L_'+k).checked=g.L[k]}
+    if(g.metro){S.metro=true;$('metro').checked=true;audio()}
+    ui();setPlay(true);
+  }
+  document.querySelector('main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
 
 const J={
   maoD:{n:'Mão direita',c:'#2563eb',b:'shR'},
@@ -285,6 +346,8 @@ const CH=[
   path:polyBeats([[-.8,.6],[.8,.6],[.8,-.6],[-.8,-.6]])},
  {g:'B',id:'zig',n:'Zigue-zague e reta',d:'formação angular aberta',bpm:84,parts:['quad'],walk:true,base:{shR:22,shL:22},
   path:polyBeats([[-1,.6],[-.5,-.35],[0,.6],[.5,-.35],[1,.6],[1,-.8],[0,-.8],[-1,-.8]])},
+ {g:'B',id:'minueto',n:'Minueto em Z',d:'figura de Rameau, 1725',bpm:72,parts:['quad','peD'],walk:true,base:{shR:40,shL:40,fR:35,fL:35},
+  path:polyBeats([[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5]])},
  {g:'B',id:'esp',n:'Espiral',d:'a curva se enrola e desenrola',bpm:72,parts:['quad'],walk:true,base:{shR:70,shL:70,fR:10,fL:10},
   path:t=>{const r=.15+.7*Math.abs(t-4)/4,th=t/8*4*Math.PI;return[r*Math.cos(th)*1.05,r*Math.sin(th)*.95]}}
 ];
