@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traço — dança pelo desenho do movimento</title>
 <meta name="claude:search" content="Protótipo de aplicativo para aprender dança pelo desenho do movimento no espaço, com base nos conceitos de orientação espacial de Rolf Gelewski. Um boneco de linhas e pontos dança num palco em 3D; o aluno pode esconder o boneco e ver só o traço de mãos, pés, cabeça e quadril, ver de frente, de cima, de lado ou girar o palco, e ler direção, nível, zona do palco e amplitude. Tem caminhos retos e curvos, forma interna, superfície do gesto, contagem, metrônomo, espelho, modo memória e desenho do próprio caminho.">
+<meta name="theme-color" content="#E8453C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8453C'/%3E%3Cg transform='translate(3.2 5.3) scale(.213)'%3E%3Cpath d='M14 80 C 12 32, 60 12, 80 40 C 97 64, 70 90, 54 71 C 40 54, 66 28, 108 24' fill='none' stroke='white' stroke-width='15' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='80' r='15' fill='%2314161B'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Traço">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -22,14 +30,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
 <style>
 header{background:var(--band);color:#fff}
-header .in{max-width:1240px;margin:auto;padding:22px 20px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
-header p{margin:0;max-width:52ch}
+header .in{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+header h1{display:flex;align-items:center;gap:10px;font-size:clamp(36px,5vw,50px);font-weight:800;letter-spacing:-.03em}
+header h1 svg{width:clamp(52px,6vw,66px);height:auto;flex:none}
+header .tag{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header p{margin:0;max-width:40ch}
+#inst{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#14161b;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#inst[hidden]{display:none}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal>div{background:var(--bg);color:var(--ink);border-radius:18px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h2{font-size:24px;margin-bottom:10px}
+.modal ol{padding-left:20px;margin:8px 0 14px}.modal li{margin:6px 0}
+.modal .warn{background:var(--stage);border-radius:12px;padding:10px 12px;font-size:14px}
 </style>
 <header><div class="in">
-  <h1>Traço</h1>
-  <p>Cada movimento deixa um desenho no espaço. Veja o desenho, esconda o boneco e dance o traço.</p>
+  <h1 aria-label="Traço"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M14 80 C 12 32, 60 12, 80 40 C 97 64, 70 90, 54 71 C 40 54, 66 28, 108 24" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="14" cy="80" r="10" fill="#14161b"/><circle cx="108" cy="24" r="5" fill="#e8453c" stroke="#fff" stroke-width="3.5"/></svg>traço</h1>
+  <div class="tag">
+    <p>Cada movimento deixa um desenho no espaço. Esconda o boneco e dance o traço.</p>
+    <a id="inst" href="https://gomesreuel.github.io/traco/" hidden>⤓ Instalar o app</a>
+  </div>
 </div></header>
+<div class="modal" id="instModal" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
+  <h2 id="instT">Instalar o Traço</h2>
+  <div id="instBody"></div>
+  <button class="btn big" id="instOk" style="margin-top:8px;width:100%">Entendi</button>
+</div></div>
 
 <style>
 main{max-width:1240px;margin:auto;padding:20px 20px 8px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -46,6 +72,16 @@ canvas.draw{cursor:crosshair}
 .btn.big{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:110px}
 .btn.on{background:var(--band);border-color:var(--band);color:#fff}
 .transport input[type=range]{flex:1 1 160px;accent-color:var(--band);height:44px}
+@media(max-width:600px){
+  canvas{aspect-ratio:1/1}
+  main{padding:14px 12px 8px}
+  .count{gap:5px;padding:8px 8px 10px}
+  .count span{width:35px;height:35px;font-size:15px}
+  .transport{justify-content:center}
+  .transport .btn{padding:0 12px}
+  .transport input[type=range]{flex:1 1 100%}
+  header .in{padding:14px 16px}
+}
 .read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 @media(max-width:600px){.read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .read>div{background:var(--stage);border-radius:14px;padding:10px 14px}
@@ -345,7 +381,7 @@ function stroke(j,pr,a,b,col,al){
   cx.globalAlpha=1;
 }
 function dot(q,r,fill,st,lw){cx.beginPath();cx.arc(q[0],q[1],r,0,7);if(fill){cx.fillStyle=fill;cx.fill()}if(st){cx.strokeStyle=st;cx.lineWidth=lw||2;cx.stroke()}}
-function text(q,s,col,sz,al){cx.fillStyle=col;cx.font=`600 ${sz}px Inter,sans-serif`;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,q[0],q[1])}
+function text(q,s,col,sz,al){if(al==='edge')al=q[0]>W/2?'right':'left';cx.fillStyle=col;cx.font=`600 ${sz}px Inter,sans-serif`;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,q[0],q[1])}
 function arrow(pr,col){
   const a=pr[788],b=pr[799],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(9,Sc*.065);
   if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)return;
@@ -369,10 +405,10 @@ function stage(){
     }
     cx.setLineDash([]);
     if(S.cam.p<45){
-      text(pj([-1.4,2.02,0]),'alto',C.mut,fs,'left');text(pj([-1.4,1.45,0]),'médio',C.mut,fs,'left');text(pj([-1.4,.55,0]),'baixo',C.mut,fs,'left');
+      text(pj([-1.4,2.02,0]),'alto',C.mut,fs,'edge');text(pj([-1.4,1.45,0]),'médio',C.mut,fs,'edge');text(pj([-1.4,.55,0]),'baixo',C.mut,fs,'edge');
     }
     if(S.cam.p>35){
-      [['posterior',-.77],['média',0],['anterior',.77]].forEach(([s,z])=>text(pj([-1.4,0,z]),s,C.mut,fs,'left'));
+      [['posterior',-.77],['média',0],['anterior',.77]].forEach(([s,z])=>text(pj([-1.4,0,z]),s,C.mut,fs,'edge'));
       [['direita',-.97],['centro',0],['esquerda',.97]].forEach(([s,x])=>text(pj([x,0,-1.05]),s,C.mut,fs));
     }
   }
@@ -622,6 +658,33 @@ function loop(now){
   draw();requestAnimationFrame(loop);
 }
 cols();buildPaths();ui();size();requestAnimationFrame(loop);
+}
+</script>
+<script>
+{
+const btn=document.getElementById('inst'),modal=document.getElementById('instModal'),body=document.getElementById('instBody');
+const onSite=/github\.io$/.test(location.hostname);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inApp=/Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)|GSA\//.test(ua);
+let deferred=null;
+if(onSite&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(!standalone){btn.hidden=false}
+if(!onSite){btn.textContent='⤓ Abrir versão para instalar'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
+window.addEventListener('appinstalled',()=>{btn.hidden=true;deferred=null});
+function show(html){body.innerHTML=html;modal.classList.add('on');document.getElementById('instOk').focus()}
+document.getElementById('instOk').onclick=()=>modal.classList.remove('on');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+btn.addEventListener('click',async e=>{
+  if(!onSite)return;
+  e.preventDefault();
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;return}
+  const warn=inApp?'<p class="warn"><b>Atenção:</b> você abriu o link dentro de outro app (WhatsApp, Instagram…). Esse navegador interno não instala apps. Toque no menu e escolha <b>Abrir no navegador</b> (Safari no iPhone e iPad, Chrome no Android) e tente de novo.</p>':'';
+  if(ios)show(warn+'<p>No iPhone e no iPad, a instalação é feita pelo <b>Safari</b>:</p><ol><li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Confirme em <b>Adicionar</b>. O ícone coral do Traço aparece na tela.</li></ol>');
+  else show(warn+'<p>No Android, pelo <b>Chrome</b>:</p><ol><li>Toque no menu <b>⋮</b> no canto superior.</li><li>Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li><li>Confirme. O Traço abre em tela cheia, como um app, e funciona sem internet.</li></ol><p class="warn">Se a opção não aparecer, recarregue a página uma vez e espere alguns segundos.</p>');
+});
 }
 </script>
 </body>

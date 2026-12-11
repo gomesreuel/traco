@@ -8,6 +8,14 @@ Acesse: https://gomesreuel.github.io/traco/
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25107700.svg)](https://doi.org/10.5281/zenodo.25107700)
 
+## Instalar no celular ou tablet
+
+O Traço funciona como app (PWA): abre em tela cheia, tem ícone próprio e funciona sem internet.
+
+- **Android (Chrome):** abra o site e toque em **Instalar o app** no topo, ou no menu ⋮ → **Instalar app**.
+- **iPhone e iPad (Safari):** abra o site, toque em **Compartilhar** → **Adicionar à Tela de Início**.
+- Se o link foi aberto dentro do WhatsApp ou do Instagram, abra-o primeiro no navegador (Chrome ou Safari): navegadores internos não instalam apps.
+
 ## O que o app faz
 
 - **Quatro modos de ver:** Boneco (com rastro curto), Boneco + traço, Só o traço e Memória (o traço aparece numa volta e depois some).
