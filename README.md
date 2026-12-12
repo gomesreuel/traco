@@ -6,7 +6,7 @@ Traço é um aplicativo web gratuito em que um boneco de linhas e pontos dança 
 
 Acesse: https://gomesreuel.github.io/traco/
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25107700.svg)](https://doi.org/10.5281/zenodo.25107700)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25107699.svg)](https://doi.org/10.5281/zenodo.25107699)
 
 ## Instalar no celular ou tablet
 
@@ -50,7 +50,9 @@ Desenvolvido com mediação do Claude (Anthropic).
 
 ## Como citar
 
-SILVA, Reuel Gomes da. **Traço**: aprender dança pelo desenho do movimento no espaço. Versão 1.0.0. [S. l.]: Zenodo, 2026. Software. DOI: https://doi.org/10.5281/zenodo.25107700.
+SILVA, Reuel Gomes da. **Traço**: aprender dança pelo desenho do movimento no espaço. Versão 1.1.0. [S. l.]: Zenodo, 2026. Software. DOI: https://doi.org/10.5281/zenodo.25109928.
+
+Para citar todas as versões, use o DOI geral: https://doi.org/10.5281/zenodo.25107699.
 
 ## Licença
 
