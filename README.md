@@ -35,7 +35,7 @@ O Traço funciona como app (PWA): abre em tela cheia, tem ícone próprio e func
 5. **Corpo e forma** — que forma o corpo cria e quanto espaço ocupa? (Schlemmer, Delsarte, Gelewski)
 6. **Expressão e cultura** — o que o movimento comunica e de onde vem? (Noverre, Mário de Andrade, Manuel Querino, Arthur Ramos, Koch-Grünberg)
 
-O app traz uma biblioteca com links para obras em domínio público, organizada em três grupos: espaço, linha e notação; povos originários (Léry, Cardim, Koch-Grünberg, Roquette-Pinto, Nimuendajú); e matriz africana e afro-brasileira (Rugendas, Debret, Mello Moraes Filho, Manuel Querino, Arthur Ramos, Mário de Andrade). Danças sagradas não são transformadas em coreografia sem diálogo com as comunidades; o app trabalha princípios comuns, como a roda.
+O app traz uma biblioteca com links para obras em domínio público, organizada em três grupos: espaço, linha e notação; povos originários (Léry, Cardim, Koch-Grünberg, Roquette-Pinto, Nimuendajú); e matriz africana e afro-brasileira (Rugendas, Debret, Mello Moraes Filho, Manuel Querino, Arthur Ramos, Mário de Andrade). Cada obra indica o que diz do movimento e como o app trabalha com ela. Três coreografias partem diretamente das fontes: **Batuque** (Rugendas, 1835), **Cortejo** (Mello Moraes Filho, 1888) e **Parixara**, só o padrão de deslocamento (Koch-Grünberg, 1923). Danças sagradas não são transformadas em coreografia sem diálogo com as comunidades.
 
 ## Base teórica
 
