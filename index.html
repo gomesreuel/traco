@@ -67,6 +67,8 @@ canvas.draw{cursor:crosshair}
 .count{display:flex;gap:6px;padding:10px 12px 12px;flex-wrap:wrap;justify-content:center}
 .count span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px Outfit,sans-serif;background:var(--chip);color:var(--muted);transition:background .12s,color .12s,transform .12s}
 .count span.on{background:var(--band);color:#fff;transform:scale(1.12)}
+.count span.acc{box-shadow:inset 0 0 0 2px var(--band);color:var(--ink)}
+.count span.bar{margin-left:10px}
 .transport{display:flex;gap:8px;align-items:center;padding:0 12px 14px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:600}
 .btn.big{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:110px}
@@ -186,6 +188,7 @@ aside{display:grid;gap:18px}
   </div>
   <div class="grp"><h3>Andamento</h3>
     <div class="row"><input type="range" id="bpm" min="40" max="140" step="2" aria-label="Batidas por minuto"><b id="bpmv"></b><span class="note" style="margin:0">bpm</span></div>
+    <h4 style="font:600 13px Inter,sans-serif;color:var(--muted);margin:10px 0 6px">Compasso: como os tempos se agrupam na contagem e no metrônomo</h4><div class="seg" id="meter"></div>
     <label class="sw"><input type="checkbox" id="metro"><span>Metrônomo<small>bipe a cada tempo, mais agudo no 1</small></span></label>
     <label class="sw"><input type="checkbox" id="mirror" checked><span>Ver como espelho<small>a direita do dançarino aparece à direita da tela; é só copiar</small></span></label>
   </div>
@@ -340,7 +343,7 @@ const K=o=>({x:0,z:0,turn:0,lean:0,bend:0,shR:8,fR:0,elR:0,shL:8,fL:0,elL:0,hpR:
 const pl={hpR:22,knR:-44,hpL:22,knL:-44};
 const sq={hpR:90,hfR:90,knR:-100,hpL:90,hfL:90,knL:-100};
 const clap={shR:80,fR:110,shL:80,fL:110};
-const polyBeats=pts=>t=>{const n=pts.length,u=t*n/8,i=Math.floor(u)%n,f=sm(u-Math.floor(u)),a=pts[i],b=pts[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+const polyBeats=(pts,nb=8)=>t=>{const n=pts.length,u=t*n/nb,i=Math.floor(u)%n,f=sm(u-Math.floor(u)),a=pts[i],b=pts[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
 function arcPath(pts){
   const n=pts.length,cum=[0];
   for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
@@ -387,36 +390,36 @@ const CH=[
   path:t=>{const i=Math.floor(t),f=t-i,off=f<2/3?1.5*sm(f/(2/3)):1.5-.5*sm((f-2/3)/(1/3)),th=(i+off)*Math.PI/4;return[Math.cos(th)*.85,Math.sin(th)*.7]},
   turnFn:t=>{const th=t*Math.PI/4;return Math.atan2(-Math.sin(th)*.85,Math.cos(th)*.7)/rad},
   after:(o,t)=>{const f=t%1,st=Math.max(0,1-f*4);o.knR-=25*st;o.hpR+=10*st}},
- {g:'B',id:'minueto',n:'Minueto em Z',d:'figura de Rameau, 1725',bpm:72,parts:['quad','peD'],walk:true,base:{shR:40,shL:40,fR:35,fL:35},
-  path:polyBeats([[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5]])},
+ {g:'B',id:'minueto',n:'Minueto em Z',d:'em 3 tempos · figura de Rameau, 1725',bpm:96,parts:['quad','peD'],walk:true,base:{shR:40,shL:40,fR:35,fL:35},
+  nb:6,meter:3,path:polyBeats([[-.8,-.5],[.8,-.5],[-.8,.5],[.8,.5]],6)},
  {g:'B',id:'esp',n:'Espiral',d:'a curva se enrola e desenrola',bpm:72,parts:['quad'],walk:true,base:{shR:70,shL:70,fR:10,fL:10},
   path:t=>{const r=.15+.7*Math.abs(t-4)/4,th=t/8*4*Math.PI;return[r*Math.cos(th)*1.05,r*Math.sin(th)*.95]}}
 ];
 const MODES=[{id:'boneco',n:'Boneco',d:'com rastro curto'},{id:'ambos',n:'Boneco + traço',d:'corpo e desenho'},{id:'traco',n:'Só o traço',d:'foco no movimento'},{id:'memo',n:'Memória',d:'o traço some'}];
 const VIEWS=[{id:'frente',n:'Plateia',d:'de frente',y:0,p:10},{id:'cima',n:'De cima',d:'o caminho no chão',y:0,p:90},{id:'lado',n:'De lado',d:'a profundidade',y:90,p:8},{id:'girar',n:'Girar',d:'volta lenta',y:null,p:22}];
 
-const S={ch:CH[0],mode:'traco',view:'frente',parts:new Set(CH[0].parts),t:0,play:false,bpm:80,mirror:true,metro:false,cycle:0,
+const S={meter:4,ch:CH[0],mode:'traco',view:'frente',parts:new Set(CH[0].parts),t:0,play:false,bpm:80,mirror:true,metro:false,cycle:0,
   L:{inten:true,int:false,sup:false,guia:true},cam:{y:0,p:10,ty:0,tp:10},auto:false,drawing:false,draft:null};
 
 const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
 function poseAt(ch,t){
   let o;
   if(ch.k){
-    const k=ch.k,i=Math.min(7,Math.floor(t)),f=t-i,lin=ch.lin||[];o={};
-    const v=(j,p)=>j<0?k[j+8][p]-(k[8][p]-k[0][p]):j>8?k[j-8][p]+(k[8][p]-k[0][p]):k[j][p];
+    const k=ch.k,N=k.length-1,i=Math.min(N-1,Math.floor(t)),f=t-i,lin=ch.lin||[];o={};
+    const v=(j,p)=>j<0?k[j+N][p]-(k[N][p]-k[0][p]):j>N?k[j-N][p]+(k[N][p]-k[0][p]):k[j][p];
     for(const p of P)o[p]=lin.includes(p)?v(i,p)+(v(i+1,p)-v(i,p))*sm(f):cr(v(i-1,p),v(i,p),v(i+1,p),v(i+2,p),f);
   }else o=K(ch.base||{});
   if(ch.path){
     const p=ch.path(t);o.x=p[0];o.z=p[1];
     if(ch.walk){
-      const a=ch.path((t+.05)%8),b=ch.path((t+7.95)%8);let dx=a[0]-b[0],dz=a[1]-b[1];
+      const NB=ch.nb||8,a=ch.path((t+.05)%NB),b=ch.path((t+NB-.05)%NB);let dx=a[0]-b[0],dz=a[1]-b[1];
       if(ch.turnFn){const T=ch.turnFn(t);o.turn=T;const c=Math.cos(T*rad),s2=Math.sin(T*rad),lx=dx*c-dz*s2,lz=dx*s2+dz*c;dx=lx;dz=lz}
       if(Math.hypot(dx,dz)>.006){
         const ph=Math.sin(Math.PI*t),lr=Math.max(0,ph),ll=Math.max(0,-ph);
         if(ch.face==='anda')Object.assign(o,{turn:Math.atan2(dx,dz)/rad,hpR:4+26*lr,hfR:90,knR:-30*lr,hpL:4+26*ll,hfL:90,knL:-30*ll,fR:o.fR-25*ph,fL:o.fL+25*ph});
         else Object.assign(o,{hpR:4+26*lr,hfR:Math.atan2(dz,-dx)/rad,knR:-30*lr,hpL:4+26*ll,hfL:Math.atan2(dz,dx)/rad,knL:-30*ll,fR:o.fR+25*ph,fL:o.fL-25*ph});
       }else if(ch.face==='anda'){
-        const c2=ch.path((t+.4)%8),d2=ch.path((t+7.6)%8);o.turn=Math.atan2(c2[0]-d2[0],c2[1]-d2[1])/rad;
+        const c2=ch.path((t+.4)%NB),d2=ch.path((t+NB-.4)%NB);o.turn=Math.atan2(c2[0]-d2[0],c2[1]-d2[1])/rad;
       }
       if(ch.after)ch.after(o,t);
     }
@@ -446,10 +449,11 @@ let paths={},spd={};
 function buildPaths(){
   paths={};spd={};
   for(const j of KEYS)paths[j]=[];
-  for(let i=0;i<=800;i++){const b=at(i/100);for(const j of KEYS)paths[j].push(b[j])}
+  const LL=(S.ch.nb||8)*100;
+  for(let i=0;i<=LL;i++){const b=at(i/100);for(const j of KEYS)paths[j].push(b[j])}
   for(const j of KEYS){
     const p=paths[j],s=[];let mx=1e-6;
-    for(let i=0;i<800;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);s.push(d);if(d>mx)mx=d}
+    for(let i=0;i<LL;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);s.push(d);if(d>mx)mx=d}
     spd[j]=s.map(d=>d/mx);
   }
 }
@@ -489,14 +493,14 @@ function stroke(j,pr,a,b,col,al){
 function dot(q,r,fill,st,lw){cx.beginPath();cx.arc(q[0],q[1],r,0,7);if(fill){cx.fillStyle=fill;cx.fill()}if(st){cx.strokeStyle=st;cx.lineWidth=lw||2;cx.stroke()}}
 function text(q,s,col,sz,al){if(al==='edge')al=q[0]>W/2?'right':'left';cx.fillStyle=col;cx.font=`600 ${sz}px Inter,sans-serif`;cx.textAlign=al||'center';cx.textBaseline='middle';cx.fillText(s,q[0],q[1])}
 function arrow(pr,col){
-  const a=pr[788],b=pr[799],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(9,Sc*.065);
+  const L=pr.length-1,a=pr[L-12],b=pr[L-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=Math.max(9,Sc*.065);
   if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)return;
   cx.fillStyle=col;cx.beginPath();cx.moveTo(b[0]+Math.cos(an)*s*.6,b[1]+Math.sin(an)*s*.6);
   cx.lineTo(b[0]+Math.cos(an+2.5)*s,b[1]+Math.sin(an+2.5)*s);cx.lineTo(b[0]+Math.cos(an-2.5)*s,b[1]+Math.sin(an-2.5)*s);cx.fill();
 }
 function beats(pr,col){
   const r=Math.max(9,Sc*.042);cx.font=`700 ${Math.round(r*1.1)}px Outfit,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
-  for(let b=0;b<8;b++){const q=pr[b*100],cur=Math.floor(S.t)===b;dot(q,r,cur?col:C.stage,col,2);cx.fillStyle=cur?'#fff':col;cx.fillText(b+1,q[0],q[1]+1)}
+  const nb=(pr.length-1)/100;for(let b=0;b<nb;b++){const q=pr[b*100],cur=Math.floor(S.t)===b;dot(q,r,cur?col:C.stage,col,2);cx.fillStyle=cur?'#fff':col;cx.fillText(b%S.meter+1,q[0],q[1]+1)}
 }
 function stage(){
   const F=[[-1.45,0,-1.15],[1.45,0,-1.15],[1.45,0,1.15],[-1.45,0,1.15]].map(pj);
@@ -531,11 +535,11 @@ function figure(b){
 function draw(){
   if(!W)return;
   fit();cx.clearRect(0,0,W,H);stage();
-  const m=S.mode,sel=[...S.parts],n=Math.min(800,Math.floor(S.t*100)),b=at(S.t);
+  const LL=(S.ch.nb||8)*100,m=S.mode,sel=[...S.parts],n=Math.min(LL,Math.floor(S.t*100)),b=at(S.t);
   const memoHide=m==='memo'&&S.cycle>0,showT=m==='ambos'||m==='traco'||(m==='memo'&&!memoHide);
   const PR={};for(const j of KEYS)PR[j]=paths[j].map(pj);
   if(S.L.sup&&m!=='memo'){
-    const a=m==='boneco'?Math.max(0,n-100):0,e=m==='ambos'?800:n;
+    const a=m==='boneco'?Math.max(0,n-100):0,e=m==='ambos'?LL:n;
     for(const j of sel){if(!J[j].b)continue;const pr=PR[j],pb=PR[J[j].b];cx.fillStyle=J[j].c;cx.globalAlpha=.07;
       for(let i=a;i<e;i+=3){const k=Math.min(e,i+3);cx.beginPath();cx.moveTo(pb[i][0],pb[i][1]);cx.lineTo(pr[i][0],pr[i][1]);cx.lineTo(pr[k][0],pr[k][1]);cx.lineTo(pb[k][0],pb[k][1]);cx.fill()}
       cx.globalAlpha=1}
@@ -543,8 +547,8 @@ function draw(){
   if(showT){
     if(S.L.int)for(const j of sel){const pr=PR[j];cx.fillStyle=J[j].c;cx.globalAlpha=.13;cx.beginPath();pr.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();cx.globalAlpha=1}
     for(const j of sel){
-      if(m==='ambos')stroke(j,PR[j],0,800,J[j].c,.9);
-      else{stroke(j,PR[j],0,800,J[j].c,.2);stroke(j,PR[j],0,n,J[j].c,.95)}
+      if(m==='ambos')stroke(j,PR[j],0,LL,J[j].c,.9);
+      else{stroke(j,PR[j],0,LL,J[j].c,.2);stroke(j,PR[j],0,n,J[j].c,.95)}
     }
     for(const j of sel){dot(PR[j][0],Sc*.034,J[j].c);arrow(PR[j],J[j].c)}
     if(sel.length<=3)for(const j of sel)beats(PR[j],J[j].c);
@@ -581,7 +585,7 @@ function dirName(v){
   return w.join(' e ')||'no lugar';
 }
 function shape(p,i){
-  const a=p[(i+788)%800],b=p[i],c=p[(i+12)%800],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]];
+  const L=p.length-1,a=p[(i+L-12)%L],b=p[i],c=p[(i+12)%L],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]];
   const lu=Math.hypot(...u),lv=Math.hypot(...v);if(lu<.02||lv<.02)return'';
   const an=Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(lu*lv))))/rad;
   return an<7?'caminho reto':an>60?'ângulo':'caminho curvo';
@@ -595,18 +599,18 @@ function readout(b,n){
   const r=['maoD','maoE','peD','peE'].reduce((s,k)=>s+Math.hypot(b[k][0]-c[0],b[k][1]-c[1],b[k][2]-c[2]),0)/4;
   const a=Math.max(0,Math.min(1,(r-.6)/.38));
   $('ra').textContent=a<.33?'estreito':a<.66?'médio':'amplo';$('rab').style.width=(a*100).toFixed(0)+'%';
-  const i=Math.min(799,n);
+  const i=Math.min((S.ch.nb||8)*100-1,n);
   $('rp').innerHTML=[...S.parts].map(j=>{const p=paths[j],v=[p[i+1][0]-p[i][0],p[i+1][1]-p[i][1],p[i+1][2]-p[i][2]],sh=shape(p,i);
     return`<p><i style="background:${J[j].c}"></i><strong>${J[j].n}</strong> ${dirName(v)}${sh?` <em>· ${sh}</em>`:''}</p>`}).join('')||'<p><em>Escolha ao menos uma parte para traçar.</em></p>';
 }
 
 const countEl=$('count'),scrub=$('scrub'),playB=$('play'),bpmI=$('bpm');
-countEl.innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<span>${n}</span>`).join('');
+
 function seg(el,items,isOn,on){
   el.innerHTML=items.map(i=>`<button data-id="${i.id}" aria-pressed="${isOn(i)}">${i.html||i.n}${i.d?`<small>${i.d}</small>`:''}</button>`).join('');
   el.onclick=e=>{const btn=e.target.closest('button[data-id]');if(btn)on(btn.dataset.id)};
 }
-function pickCh(id){S.ch=CH.find(c=>c.id===id);if(S.ch.my){S.my=JSON.parse(JSON.stringify(S.ch.my));S.editId=id;S.drawing=false}S.parts=new Set(S.ch.parts);S.bpm=S.ch.bpm;S.t=0;S.cycle=0;buildPaths();ui()}
+function pickCh(id){S.ch=CH.find(c=>c.id===id);S.meter=S.ch.meter||4;if(S.ch.my){S.my=JSON.parse(JSON.stringify(S.ch.my));S.editId=id;S.drawing=false}S.parts=new Set(S.ch.parts);S.bpm=S.ch.bpm;S.t=0;S.cycle=0;buildPaths();ui()}
 function setView(id){S.view=id;const v=VIEWS.find(x=>x.id===id);S.auto=id==='girar';if(v.y!==null)S.cam.ty=v.y;S.cam.tp=v.p;ui()}
 function ui(){
   seg($('chA'),CH.filter(c=>c.g==='A'),i=>i===S.ch,pickCh);
@@ -617,6 +621,8 @@ function ui(){
   seg($('views'),VIEWS,i=>i.id===S.view,setView);
   seg($('parts'),Object.keys(J).map(id=>({id,n:J[id].n,html:`<i style="background:${J[id].c}"></i>${J[id].n}`})),i=>S.parts.has(i.id),id=>{S.parts.has(id)?S.parts.delete(id):S.parts.add(id);ui()});
   bpmI.value=S.bpm;$('bpmv').textContent=S.bpm;
+  {const N=S.ch.nb||8;scrub.max=(N-.01).toFixed(2);if(countEl.childElementCount!==N||countEl.dataset.m!=S.meter){countEl.dataset.m=S.meter;countEl.innerHTML=Array.from({length:N},(_,i)=>`<span class="${i%S.meter===0?'acc':''}${i%S.meter===0&&i>0?' bar':''}">${i%S.meter+1}</span>`).join('')}}
+  seg($('meter'),[{id:'2',n:'2 tempos',d:'binário'},{id:'3',n:'3 tempos',d:'ternário: valsa, minueto'},{id:'4',n:'4 tempos',d:'quaternário'}],i=>+i.id===S.meter,id=>{S.meter=+id;ui()});
   $('drawBtn').classList.toggle('on',S.drawing);$('drawBtn').textContent=S.drawing?'✓ Terminar desenho':'✎ Desenhar meu caminho';
   cv.classList.toggle('draw',S.drawing);
   myUi();
@@ -748,10 +754,10 @@ function beep(first){
   o.frequency.value=first?1320:880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08);
 }
-function setPlay(v){S.play=v;playB.textContent=v?'❚❚ Pausar':'▶ Tocar';if(v){audio();beep(Math.floor(S.t)===0)}}
+function setPlay(v){S.play=v;playB.textContent=v?'❚❚ Pausar':'▶ Tocar';if(v){audio();beep(Math.floor(S.t)%S.meter===0)}}
 playB.onclick=()=>setPlay(!S.play);
-$('prev').onclick=()=>{setPlay(false);S.t=(Math.ceil(S.t)-1+8)%8};
-$('next').onclick=()=>{setPlay(false);S.t=(Math.floor(S.t)+1)%8};
+$('prev').onclick=()=>{setPlay(false);const N=S.ch.nb||8;S.t=(Math.ceil(S.t)-1+N)%N};
+$('next').onclick=()=>{setPlay(false);const N=S.ch.nb||8;S.t=(Math.floor(S.t)+1)%N};
 scrub.oninput=()=>{setPlay(false);S.t=+scrub.value};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();setPlay(!S.play)}});
 new MutationObserver(cols).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -760,7 +766,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',cols);
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(S.play){const ob=Math.floor(S.t);S.t+=dt*S.bpm/60;if(S.t>=8){S.t-=8;S.cycle++}const nb=Math.floor(S.t);if(nb!==ob)beep(nb===0)}
+  if(S.play){const ob=Math.floor(S.t);S.t+=dt*S.bpm/60;const N=S.ch.nb||8;if(S.t>=N){S.t-=N;S.cycle++}const nb=Math.floor(S.t);if(nb!==ob)beep(nb%S.meter===0)}
   if(S.auto)S.cam.ty+=dt*14;
   const k=Math.min(1,dt*6);S.cam.y+=(S.cam.ty-S.cam.y)*k;S.cam.p+=(S.cam.tp-S.cam.p)*k;
   draw();requestAnimationFrame(loop);

@@ -10,8 +10,8 @@ license: MIT
 doi: "10.5281/zenodo.25107700"
 url: "https://gomesreuel.github.io/traco/"
 repository-code: "https://github.com/gomesreuel/traco"
-version: "1.0.0"
-date-released: "2026-12-11"
+version: "1.1.0"
+date-released: "2026-12-12"
 keywords:
   - dança
   - ensino de dança
