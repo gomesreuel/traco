@@ -30,14 +30,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
 <style>
 header{background:var(--band);color:#fff}
-header .in{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-header h1{display:flex;align-items:center;gap:10px;font-size:clamp(36px,5vw,50px);font-weight:800;letter-spacing:-.03em}
-header h1 svg{width:clamp(52px,6vw,66px);height:auto;flex:none}
-header .tag{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .in{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header h1{display:flex;align-items:center;gap:10px;font-size:clamp(30px,4.4vw,44px);font-weight:800;letter-spacing:-.03em}
+header h1 svg{width:clamp(44px,5vw,58px);height:auto;flex:none}
+header .tag{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header p{margin:0;max-width:40ch}
-#inst{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#14161b;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+@media(max-width:600px){header p{display:none}header .in{padding:10px 14px}}
+#inst{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#14161b;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 #inst[hidden]{display:none}
-.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1240px;margin:auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+.nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 14px;color:var(--muted);font-weight:600;text-decoration:none;border-bottom:3px solid transparent}
+.nav a[aria-current=page]{color:var(--ink);border-color:var(--band)}
+.view[hidden]{display:none}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal.on{display:flex}
 .modal>div{background:var(--bg);color:var(--ink);border-radius:18px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .modal h2{font-size:24px;margin-bottom:10px}
@@ -51,19 +57,40 @@ header p{margin:0;max-width:40ch}
     <a id="inst" href="https://gomesreuel.github.io/traco/" hidden>⤓ Instalar o app</a>
   </div>
 </div></header>
+<nav class="nav" aria-label="Seções"><div class="in">
+  <a href="#praticar" data-v="praticar">Praticar</a>
+  <a href="#eixos" data-v="eixos">Eixos de trabalho</a>
+  <a href="#biblioteca" data-v="biblioteca">Biblioteca</a>
+  <a href="#sobre" data-v="sobre">Sobre</a>
+</div></nav>
 <div class="modal" id="instModal" role="dialog" aria-modal="true" aria-labelledby="instT"><div>
   <h2 id="instT">Instalar o Traço</h2>
   <div id="instBody"></div>
   <button class="btn big" id="instOk" style="margin-top:8px;width:100%">Entendi</button>
 </div></div>
 
+<div class="view" id="v-praticar">
 <style>
-main{max-width:1240px;margin:auto;padding:20px 20px 8px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:auto;padding:16px 20px 24px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"stage ctl" "extra ctl";gap:16px 20px;align-items:start}
+.stagecol{grid-area:stage}.extra{grid-area:extra}aside{grid-area:ctl}
+@media(min-width:901px){aside{position:sticky;top:60px;max-height:calc(100vh - 72px);overflow:auto;padding-right:4px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "ctl" "extra";padding:12px 12px 24px}}
+@media(max-width:900px) and (orientation:portrait){.stagecol canvas{max-height:52vh}}
+@media(min-width:901px){canvas{max-height:max(320px,calc(100vh - 315px))}}
+@media(max-height:520px){header p{display:none}header .in{padding:6px 14px}header h1{font-size:26px}header h1 svg{width:38px}#inst{min-height:38px}.nav a{min-height:40px}}
 .stagebox{background:var(--stage);border-radius:18px;overflow:hidden;position:relative}
-canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:grab}
-canvas.draw{cursor:crosshair}
-.hint{position:absolute;left:14px;top:12px;right:14px;font-size:13px;color:var(--muted);pointer-events:none}
+canvas{display:block;width:100%;aspect-ratio:4/3;max-height:68vh;touch-action:pan-y;cursor:grab}
+canvas.draw{cursor:crosshair;touch-action:none}
+@media(max-height:520px){canvas{max-height:78vh}}
+.hint{position:absolute;left:14px;top:12px;right:110px;font-size:13px;color:var(--muted);pointer-events:none}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+.tbtn{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font:700 15px Outfit,sans-serif;display:grid;place-items:center;padding:0 10px}
+.tip{position:absolute;left:12px;right:12px;top:58px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.1);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--chip);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.4}
+.tip[hidden]{display:none}.tip b{color:var(--band)}.tip button{margin-left:auto;border:0;background:none;font-size:18px;min-width:32px;min-height:32px}
+.stagebox.proj{position:fixed;inset:0;z-index:40;border-radius:0;display:flex;flex-direction:column}
+.stagebox.proj canvas{flex:1;max-height:none;aspect-ratio:auto;min-height:0}
+.stagebox.proj .count span{width:56px;height:56px;font-size:24px}
+.stagebox.proj .tip{display:none}
 .count{display:flex;gap:6px;padding:10px 12px 12px;flex-wrap:wrap;justify-content:center}
 .count span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 17px Outfit,sans-serif;background:var(--chip);color:var(--muted);transition:background .12s,color .12s,transform .12s}
 .count span.on{background:var(--band);color:#fff;transform:scale(1.12)}
@@ -79,10 +106,11 @@ canvas.draw{cursor:crosshair}
   main{padding:14px 12px 8px}
   .count{gap:5px;padding:8px 8px 10px}
   .count span{width:35px;height:35px;font-size:15px}
-  .transport{justify-content:center}
+  .transport{flex-wrap:nowrap;gap:6px}
   .transport .btn{padding:0 12px}
-  .transport input[type=range]{flex:1 1 100%}
-  header .in{padding:14px 16px}
+  .transport .btn.big{min-width:96px}
+  .transport .lbl{display:none}
+  .transport input[type=range]{flex:1 1 60px}
 }
 .read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 @media(max-width:600px){.read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -107,10 +135,15 @@ canvas.draw{cursor:crosshair}
 .btn.del{color:#c0322b}
 </style>
 <main>
-<section>
-  <div class="stagebox">
+<section class="stagecol" aria-label="Palco">
+  <div class="stagebox" id="stagebox">
     <div class="hint" id="hint"></div>
-    <canvas id="cv" aria-label="Palco com a coreografia; arraste para girar"></canvas>
+    <div class="tools">
+      <button class="tbtn" id="spd" aria-label="Velocidade: normal" title="Velocidade">1×</button>
+      <button class="tbtn" id="fs" aria-label="Tela cheia, para projetar em aula" title="Tela cheia (F)">⛶</button>
+    </div>
+    <div class="tip" id="tip" hidden><span><b>Comece aqui:</b> toque em ▶ Tocar e siga o ponto com o corpo. Troque a dança na aba <b>Dança</b>, logo abaixo. Para aprender devagar, use <b>½×</b>.</span><button id="tipX" aria-label="Fechar dica">✕</button></div>
+    <canvas id="cv" aria-label="Palco com a coreografia; arraste para os lados para girar"></canvas>
     <div class="drawbar" id="drawbar">
       <button class="btn" id="dUndo">↶ Desfazer traço</button>
       <button class="btn" id="dClear">Apagar tudo</button>
@@ -118,12 +151,52 @@ canvas.draw{cursor:crosshair}
     </div>
     <div class="count" id="count"></div>
     <div class="transport">
-      <button class="btn" id="prev" aria-label="Tempo anterior">◀ Tempo</button>
+      <button class="btn" id="prev" aria-label="Tempo anterior">◀<span class="lbl"> Tempo</span></button>
       <button class="btn big" id="play">▶ Tocar</button>
-      <button class="btn" id="next" aria-label="Próximo tempo">Tempo ▶</button>
+      <button class="btn" id="next" aria-label="Próximo tempo"><span class="lbl">Tempo </span>▶</button>
       <input type="range" id="scrub" min="0" max="7.99" step="0.01" value="0" aria-label="Posição na coreografia">
     </div>
   </div>
+</section>
+<style>
+aside{display:grid;gap:14px;align-content:start}
+.ctabs{display:flex;gap:4px;background:var(--stage);padding:4px;border-radius:14px}
+.ctabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--muted)}
+.ctabs button[aria-selected=true]{background:var(--chip);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.cpanel{display:grid;gap:16px}.cpanel[hidden]{display:none}
+.keys{font-size:13px;color:var(--muted);margin:0}.keys kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--chip)}
+@media(hover:none){.keys{display:none}}
+.grp h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.grp h4{font:600 13px Inter,sans-serif;color:var(--muted);margin:10px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:500;text-align:left;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button small{display:block;font-size:13px;opacity:.75;font-weight:400}
+.parts button{display:flex;align-items:center;gap:8px}
+.parts i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.parts button[aria-pressed=false] i{opacity:.35}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row input[type=range]{flex:1;accent-color:var(--band);height:44px}
+.row b{font-family:Outfit,sans-serif;font-size:20px;min-width:4ch}
+.sw{display:flex;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer;padding-top:10px;line-height:1.3}
+.sw input{width:22px;height:22px;accent-color:var(--band);flex:none;margin:0}
+.sw small{display:block;color:var(--muted);font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+<aside aria-label="Controles">
+  <div class="ctabs" role="tablist" aria-label="Controles do palco">
+    <button role="tab" id="t-danca" aria-controls="p-danca" aria-selected="true">Dança</button>
+    <button role="tab" id="t-ver" aria-controls="p-ver" aria-selected="false">Ver</button>
+    <button role="tab" id="t-corpo" aria-controls="p-corpo" aria-selected="false">Corpo</button>
+    <button role="tab" id="t-ritmo" aria-controls="p-ritmo" aria-selected="false">Ritmo</button>
+  </div>
+  <div class="cpanel" role="tabpanel" id="p-danca" aria-labelledby="t-danca">
+  <div class="grp"><h3>Coreografia</h3>
+    <h4>Formas no corpo</h4><div class="seg" id="chA"></div>
+    <h4>Caminhos no chão</h4><div class="seg" id="chB"></div>
+    <h4>Danças brasileiras, a partir das fontes</h4><div class="seg" id="chC"></div>
+    <div style="margin-top:8px"><button class="btn" id="drawBtn">✎ Desenhar meu caminho</button></div>
+    <p class="note">Coreografias de exemplo criadas para o Traço; a maioria tem 8 tempos.</p></div>
   <div id="mypanel">
     <h3 id="myTitle">Meu caminho</h3>
     <p class="note" id="myNote"></p>
@@ -142,43 +215,15 @@ canvas.draw{cursor:crosshair}
     </div>
     <p class="note">Os caminhos salvos ficam neste navegador e aparecem em “Caminhos no chão”.</p>
   </div>
-  <div class="read" aria-live="off">
-    <div><small>Zona do palco (lados do dançarino)</small><b id="rz">—</b></div>
-    <div><small>Nível do corpo</small><b id="rn">—</b></div>
-    <div><small>Volume: estreito ↔ amplo</small><b id="ra">—</b><div class="amp"><i id="rab"></i></div></div>
-    <div class="parts-read"><small>Leitura do movimento: direção e caminho de cada parte traçada</small><div id="rp"></div></div>
   </div>
-</section>
-
-<style>
-aside{display:grid;gap:18px}
-.grp h3{font-size:15px;font-weight:700;margin-bottom:8px}
-.grp h4{font:600 13px Inter,sans-serif;color:var(--muted);margin:10px 0 6px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-weight:500;text-align:left;line-height:1.2}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg button small{display:block;font-size:13px;opacity:.75;font-weight:400}
-.parts button{display:flex;align-items:center;gap:8px}
-.parts i{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
-.parts button[aria-pressed=false] i{opacity:.35}
-.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.row input[type=range]{flex:1;accent-color:var(--band);height:44px}
-.row b{font-family:Outfit,sans-serif;font-size:20px;min-width:4ch}
-.sw{display:flex;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer;padding-top:10px;line-height:1.3}
-.sw input{width:22px;height:22px;accent-color:var(--band);flex:none;margin:0}
-.sw small{display:block;color:var(--muted);font-size:13px}
-.note{font-size:13px;color:var(--muted);margin:6px 0 0}
-</style>
-<aside>
-  <div class="grp"><h3>Coreografia</h3>
-    <h4>Formas no corpo</h4><div class="seg" id="chA"></div>
-    <h4>Caminhos no chão</h4><div class="seg" id="chB"></div>
-    <h4>Danças brasileiras, a partir das fontes</h4><div class="seg" id="chC"></div>
-    <div style="margin-top:8px"><button class="btn" id="drawBtn">✎ Desenhar meu caminho</button></div>
-    <p class="note">Coreografias de exemplo criadas para este protótipo, cada uma com 8 tempos.</p></div>
+  <div class="cpanel" role="tabpanel" id="p-ver" aria-labelledby="t-ver" hidden>
   <div class="grp"><h3>Como ver</h3><div class="seg" id="modes"></div></div>
   <div class="grp"><h3>De onde ver</h3><div class="seg" id="views"></div>
-    <p class="note">Arraste o palco para dar a volta ao redor do dançarino.</p></div>
+    <p class="note">Arraste o palco para os lados para dar a volta ao redor do dançarino.</p></div>
+  <div class="grp">    <label class="sw"><input type="checkbox" id="mirror" checked><span>Ver como espelho<small>a direita do dançarino aparece à direita da tela; é só copiar</small></span></label>
+</div>
+  </div>
+  <div class="cpanel" role="tabpanel" id="p-corpo" aria-labelledby="t-corpo" hidden>
   <div class="grp"><h3>Traçar quais partes</h3><div class="seg parts" id="parts"></div></div>
   <div class="grp"><h3>Camadas do desenho</h3>
     <label class="sw"><input type="checkbox" id="L_inten" checked><span>Intensidade<small>a linha engrossa onde o movimento é mais rápido</small></span></label>
@@ -186,15 +231,27 @@ aside{display:grid;gap:18px}
     <label class="sw"><input type="checkbox" id="L_sup"><span>Superfície do gesto<small>a área que o braço ou a perna varre ao se mover</small></span></label>
     <label class="sw"><input type="checkbox" id="L_guia" checked><span>Zonas e níveis<small>divisões do palco e alturas alto, médio e baixo</small></span></label>
   </div>
+  </div>
+  <div class="cpanel" role="tabpanel" id="p-ritmo" aria-labelledby="t-ritmo" hidden>
   <div class="grp"><h3>Andamento</h3>
+    <p class="note" style="margin:0 0 4px">Para aprender o passo, use também o botão de velocidade no canto do palco.</p>
     <div class="row"><input type="range" id="bpm" min="40" max="140" step="2" aria-label="Batidas por minuto"><b id="bpmv"></b><span class="note" style="margin:0">bpm</span></div>
     <h4 style="font:600 13px Inter,sans-serif;color:var(--muted);margin:10px 0 6px">Compasso: como os tempos se agrupam na contagem e no metrônomo</h4><div class="seg" id="meter"></div>
     <label class="sw"><input type="checkbox" id="metro"><span>Metrônomo<small>bipe a cada tempo, mais agudo no 1</small></span></label>
-    <label class="sw"><input type="checkbox" id="mirror" checked><span>Ver como espelho<small>a direita do dançarino aparece à direita da tela; é só copiar</small></span></label>
   </div>
+  </div>
+  <p class="keys">Atalhos: <kbd>espaço</kbd> tocar ou pausar · <kbd>←</kbd> <kbd>→</kbd> tempo · <kbd>F</kbd> tela cheia · <kbd>L</kbd> velocidade</p>
 </aside>
+<section class="extra" aria-label="Leitura do movimento">
+  <div class="read" aria-live="off">
+    <div><small>Zona do palco (lados do dançarino)</small><b id="rz">—</b></div>
+    <div><small>Nível do corpo</small><b id="rn">—</b></div>
+    <div><small>Volume: estreito ↔ amplo</small><b id="ra">—</b><div class="amp"><i id="rab"></i></div></div>
+    <div class="parts-read"><small>Leitura do movimento: direção e caminho de cada parte traçada</small><div id="rp"></div></div>
+  </div>
+</section>
 </main>
-
+</div>
 <style>
 .how{max-width:1240px;margin:auto;padding:28px 20px 12px}
 .how h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:16px}
@@ -206,15 +263,7 @@ aside{display:grid;gap:18px}
 .steps p{margin:0;color:var(--muted)}
 .src{font-size:13px;color:var(--muted);margin:18px 0 0}
 </style>
-<section class="how">
-  <h2>Do boneco ao seu próprio movimento</h2>
-  <div class="steps">
-    <div><h3>1. Boneco</h3><p>Entenda o passo: quem se mexe, para onde e em qual tempo. Um rastro curto mostra o gesto que acabou de acontecer.</p></div>
-    <div><h3>2. Boneco + traço</h3><p>Ligue o corpo ao desenho. Os números marcam onde cada parte está em cada tempo da contagem.</p></div>
-    <div><h3>3. Só o traço</h3><p>O boneco some. Um ponto percorre o desenho no ritmo, e você o segue com o seu corpo.</p></div>
-    <div><h3>4. Memória</h3><p>O traço aparece numa volta e depois some. Dance de memória e use “Rever o traço” quando precisar.</p></div>
-  </div>
-</section>
+<div class="view" id="v-eixos" hidden>
 <style>
 .eixos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .eixo{background:var(--stage);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
@@ -241,12 +290,17 @@ aside{display:grid;gap:18px}
   <div class="eixos" id="eixos"></div>
 </section>
 <section class="how">
-  <h2>O espaço da dança, a partir de Rolf Gelewski</h2>
-  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Conceitos do texto de Gelewski resumidos com nossas palavras. Nenhum trecho do original é reproduzido aqui.</p>
-  <div class="steps" id="gel"></div>
-  <p class="src">Base: Rolf Gelewski, <i>Orientação básica no espaço</i>. Trabalho apresentado no 1º Encontro de Escolas de Dança do Brasil, Curitiba, 1962 (texto datado de Salvador, abril de 1961).</p>
+  <h2>Do boneco ao seu próprio movimento</h2>
+  <div class="steps">
+    <div><h3>1. Boneco</h3><p>Entenda o passo: quem se mexe, para onde e em qual tempo. Um rastro curto mostra o gesto que acabou de acontecer.</p></div>
+    <div><h3>2. Boneco + traço</h3><p>Ligue o corpo ao desenho. Os números marcam onde cada parte está em cada tempo da contagem.</p></div>
+    <div><h3>3. Só o traço</h3><p>O boneco some. Um ponto percorre o desenho no ritmo, e você o segue com o seu corpo.</p></div>
+    <div><h3>4. Memória</h3><p>O traço aparece numa volta e depois some. Dance de memória e use “Rever o traço” quando precisar.</p></div>
+  </div>
 </section>
-<section class="how" style="padding-bottom:48px">
+</div>
+<div class="view" id="v-biblioteca" hidden>
+<section class="how">
   <h2>Biblioteca em domínio público</h2>
   <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Obras livres no Brasil (autores falecidos até 1955). Cada uma mostra o que a fonte diz do movimento e como o Traço trabalha com ela: vira desenho no app, trabalha o ritmo, serve de leitura de contexto ou é dança sagrada, que fica só como leitura. Os links levam às edições digitalizadas originais.</p>
   <ul class="bib" id="bib"></ul>
@@ -258,8 +312,23 @@ aside{display:grid;gap:18px}
       <li>As Leis 10.639/2003 e 11.645/2008 tornam obrigatório o ensino de história e cultura afro-brasileira e indígena na escola.</li>
     </ul>
   </div>
-  <p class="src"><b>Créditos e direitos.</b> Traço, idealizado por Reuel Gomes da Silva. Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Coreografias de exemplo criadas para o app. Obras de terceiros aparecem apenas como citação, com indicação da fonte; as de domínio público, por link para as edições originais. DOI (todas as versões): <a href="https://doi.org/10.5281/zenodo.25107699" target="_blank" rel="noopener">10.5281/zenodo.25107699</a>.</p>
+
 </section>
+
+</div>
+<div class="view" id="v-sobre" hidden>
+<section class="how">
+  <h2>O espaço da dança, a partir de Rolf Gelewski</h2>
+  <p style="margin:-6px 0 16px;color:var(--muted);max-width:70ch">Conceitos do texto de Gelewski resumidos com nossas palavras. Nenhum trecho do original é reproduzido aqui.</p>
+  <div class="steps" id="gel"></div>
+  <p class="src">Base: Rolf Gelewski, <i>Orientação básica no espaço</i>. Trabalho apresentado no 1º Encontro de Escolas de Dança do Brasil, Curitiba, 1962 (texto datado de Salvador, abril de 1961).</p>
+</section>
+<section class="how" style="padding-bottom:48px">
+  <h2>Créditos</h2>
+  <p class="src"><b>Créditos e direitos.</b> Traço, idealizado por Reuel Gomes da Silva. Código sob licença MIT; textos e materiais didáticos sob CC BY-SA 4.0. Coreografias de exemplo criadas para o app. Obras de terceiros aparecem apenas como citação, com indicação da fonte; as de domínio público, por link para as edições originais. DOI (todas as versões): <a href="https://doi.org/10.5281/zenodo.25107699" target="_blank" rel="noopener">10.5281/zenodo.25107699</a>.</p>
+  <p class="src">O Traço funciona no computador, no tablet e no celular. Para instalar como app, abra <a href="https://gomesreuel.github.io/traco/">gomesreuel.github.io/traco</a> e use o botão Instalar no topo.</p>
+</section>
+</div>
 
 <span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
 
@@ -326,7 +395,7 @@ $('eixos').addEventListener('click',ev=>{
     if(g.metro){S.metro=true;$('metro').checked=true;audio()}
     ui();setPlay(true);
   }
-  document.querySelector('main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  showView('praticar');window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
 });
 
 const J={
@@ -398,7 +467,8 @@ const CH=[
 const MODES=[{id:'boneco',n:'Boneco',d:'com rastro curto'},{id:'ambos',n:'Boneco + traço',d:'corpo e desenho'},{id:'traco',n:'Só o traço',d:'foco no movimento'},{id:'memo',n:'Memória',d:'o traço some'}];
 const VIEWS=[{id:'frente',n:'Plateia',d:'de frente',y:0,p:10},{id:'cima',n:'De cima',d:'o caminho no chão',y:0,p:90},{id:'lado',n:'De lado',d:'a profundidade',y:90,p:8},{id:'girar',n:'Girar',d:'volta lenta',y:null,p:22}];
 
-const S={meter:4,ch:CH[0],mode:'traco',view:'frente',parts:new Set(CH[0].parts),t:0,play:false,bpm:80,mirror:true,metro:false,cycle:0,
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={spd:1,meter:4,ch:CH[0],mode:'traco',view:'frente',parts:new Set(CH[0].parts),t:0,play:false,bpm:80,mirror:true,metro:false,cycle:0,
   L:{inten:true,int:false,sup:false,guia:true},cam:{y:0,p:10,ty:0,tp:10},auto:false,drawing:false,draft:null};
 
 const cr=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)};
@@ -685,6 +755,7 @@ function rebuildMy(){
   buildPaths();ui();
 }
 function startDraw(){
+  ctab('danca');
   setPlay(false);S.drawing=true;
   if(!S.ch.my){S.my=newMy();S.editId='meu'}
   S.backup=S.my.strokes;S.my.strokes=[];setView('cima');S.cam.y=S.cam.ty=0;S.cam.p=S.cam.tp=90;ui();
@@ -759,15 +830,55 @@ playB.onclick=()=>setPlay(!S.play);
 $('prev').onclick=()=>{setPlay(false);const N=S.ch.nb||8;S.t=(Math.ceil(S.t)-1+N)%N};
 $('next').onclick=()=>{setPlay(false);const N=S.ch.nb||8;S.t=(Math.floor(S.t)+1)%N};
 scrub.oninput=()=>{setPlay(false);S.t=+scrub.value};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();setPlay(!S.play)}});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('v-praticar').hidden)return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();setPlay(!S.play)}
+  else if(e.key==='ArrowRight'&&e.target.getAttribute('role')!=='tab'){e.preventDefault();$('next').click()}
+  else if(e.key==='ArrowLeft'&&e.target.getAttribute('role')!=='tab'){e.preventDefault();$('prev').click()}
+  else if(e.key==='f'||e.key==='F'){toggleProj()}
+  else if(e.key==='l'||e.key==='L'){cycleSpd()}
+  else if(e.key==='Escape'&&$('stagebox').classList.contains('proj')&&!document.fullscreenElement){toggleProj(false)}
+});
+// --- navegação entre seções
+const VIEWS2=['praticar','eixos','biblioteca','sobre'];
+function showView(v){if(!VIEWS2.includes(v))v='praticar';
+  VIEWS2.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v)}catch(_){}}
+  if(v==='praticar')requestAnimationFrame(size);
+}
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showView(a.dataset.v);window.scrollTo({top:0})}));
+window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
+showView(location.hash.slice(1)||'praticar');
+// --- abas de controles
+function ctab(id){['danca','ver','corpo','ritmo'].forEach(x=>{const on=x===id;$('t-'+x).setAttribute('aria-selected',on);$('t-'+x).tabIndex=on?0:-1;$('p-'+x).hidden=!on})}
+document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)ctab(b.id.slice(2))});
+document.querySelector('.ctabs').addEventListener('keydown',e=>{const ids=['danca','ver','corpo','ritmo'],cur=ids.findIndex(x=>$('t-'+x).getAttribute('aria-selected')==='true');
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=ids[(cur+(e.key==='ArrowRight'?1:3))%4];ctab(n);$('t-'+n).focus()}});
+ctab('danca');
+// --- velocidade
+const SPD=[[1,'1×','normal'],[.75,'¾×','três quartos'],[.5,'½×','metade']];
+function cycleSpd(){const i=(SPD.findIndex(x=>x[0]===S.spd)+1)%SPD.length;S.spd=SPD[i][0];$('spd').textContent=SPD[i][1];$('spd').setAttribute('aria-label','Velocidade: '+SPD[i][2]);$('spd').classList.toggle('on',S.spd!==1)}
+$('spd').onclick=cycleSpd;
+// --- tela cheia / projeção
+function toggleProj(force){const el=$('stagebox'),on=force===undefined?!el.classList.contains('proj'):force;
+  el.classList.toggle('proj',on);$('fs').textContent=on?'✕':'⛶';$('fs').setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia, para projetar em aula');
+  try{if(on&&el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
+  requestAnimationFrame(size)}
+$('fs').onclick=()=>toggleProj();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('stagebox').classList.contains('proj'))toggleProj(false)});
+// --- dica de primeira visita
+try{if(!localStorage.getItem('traco-dica'))$('tip').hidden=false}catch(_){$('tip').hidden=false}
+$('tipX').onclick=()=>{$('tip').hidden=true;try{localStorage.setItem('traco-dica','1')}catch(_){}requestAnimationFrame(size)};
 new MutationObserver(cols).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',cols);
 
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(S.play){const ob=Math.floor(S.t);S.t+=dt*S.bpm/60;const N=S.ch.nb||8;if(S.t>=N){S.t-=N;S.cycle++}const nb=Math.floor(S.t);if(nb!==ob)beep(nb%S.meter===0)}
-  if(S.auto)S.cam.ty+=dt*14;
+  if(S.play){const ob=Math.floor(S.t);S.t+=dt*S.bpm*S.spd/60;const N=S.ch.nb||8;if(S.t>=N){S.t-=N;S.cycle++}const nb=Math.floor(S.t);if(nb!==ob)beep(nb%S.meter===0)}
+  if(S.auto&&!RM)S.cam.ty+=dt*14;
   const k=Math.min(1,dt*6);S.cam.y+=(S.cam.ty-S.cam.y)*k;S.cam.p+=(S.cam.tp-S.cam.p)*k;
   draw();requestAnimationFrame(loop);
 }
