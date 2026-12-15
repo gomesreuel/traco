@@ -3,7 +3,7 @@
   "short_name": "Traço",
   "description": "Aprenda dança pelo desenho do movimento no espaço: esconda o boneco e dance o traço.",
   "lang": "pt-BR",
-  "id": "./",
+  "id": "/traco/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
